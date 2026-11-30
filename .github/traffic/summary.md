@@ -1,11 +1,11 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-11-29T14:23:58+00:00. 3576 clonagens (1609 únicas) em 65 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-11-30T17:08:12+00:00. 3594 clonagens (1622 únicas) em 66 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2252 | 936 | 99 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 930 | 328 | 33 | 2026-08-20 |
+| autoaihub/guaraci | 2269 | 947 | 98 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 931 | 329 | 32 | 2026-08-20 |
 | LuisVogelDS/IntraAct | 76 | 37 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 1 | 2026-09-20 |
 | LuisVogelDS/retail-pulse | 36 | 33 | 4 | 2026-08-20 |
@@ -43,7 +43,7 @@ Atualizado em 2026-11-29T14:23:58+00:00. 3576 clonagens (1609 únicas) em 65 rep
 | cajuice/acervo | 1 | 1 | 0 | 2026-09-30 |
 | cajuice/bus-tracker | 1 | 3 | 0 | 2026-09-27 |
 | cajuice/music-channels | 1 | 1 | 0 | 2026-09-26 |
-| cajuice/prospero | 1 | 3 | 1 | 2026-09-22 |
+| cajuice/prospero | 1 | 4 | 1 | 2026-09-22 |
 | LuisVogelDS/Bem-te-vi | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Cantin-do-Fogueu | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Controle-de-Campo | 0 | 0 | 0 | 2026-08-21 |
@@ -58,6 +58,7 @@ Atualizado em 2026-11-29T14:23:58+00:00. 3576 clonagens (1609 únicas) em 65 rep
 | LuisVogelDS/Tatuacu | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/baldor-scraper | 0 | 0 | 0 | 2026-08-20 |
 | autoaihub/guaraci-docs | 0 | 0 | 0 | 2026-08-21 |
+| cajuice/erp-zambon | 0 | 0 | 0 | 2026-11-17 |
 | cajuice/game-baluarte | 0 | 0 | 0 | 2026-10-05 |
 | cajuice/game-estrela | 0 | 0 | 0 | 2026-10-14 |
 | cajuice/game-fractal | 0 | 0 | 0 | 2026-10-05 |
