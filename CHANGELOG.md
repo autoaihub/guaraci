@@ -27,10 +27,11 @@ quem não quer instalar nada. Sem a variável, a API segue local e sem login.
   e copiar o banco.
 - **Login com Google.** Com `GUARACI_GOOGLE_CLIENT_ID` e `GUARACI_GOOGLE_CLIENT_SECRET`,
   as pessoas entram pelo botão do Google (OpenID Connect com PKCE, `state` de uso único
-  preso ao navegador). Com `GUARACI_GOOGLE_OPEN_SIGNUP=true` qualquer conta Google com
-  e-mail verificado entra aprovada, sem esperar o administrador; sem ela, só quem está em
-  `GUARACI_PREAPPROVED_EMAILS`. A senha fica só como acesso de emergência do administrador,
-  e o link "Fale conosco" aparece quando `GUARACI_CONTACT` está preenchido.
+  preso ao navegador), e a senha fica só como acesso de emergência do administrador.
+  Sem `GUARACI_OPEN_SIGNUP`, só quem está em `GUARACI_PREAPPROVED_EMAILS` entra direto.
+- **Entrada aberta.** Com `GUARACI_OPEN_SIGNUP=true`, quem cria conta (por senha ou pelo
+  Google) entra na hora, sem esperar aprovação; o bloqueio continua pelo painel. O link
+  "Fale conosco" aparece quando `GUARACI_CONTACT` está preenchido.
 - **Fila multiusuário.** Pasta de saída imposta pelo servidor por usuário e por coleta,
   rodízio das vagas entre usuários, cotas (ativas e por dia, com cota própria por usuário),
   teto de volume estimado antes de enfileirar e corte por volume e por tempo durante a

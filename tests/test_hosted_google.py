@@ -259,7 +259,7 @@ def test_local_mode_is_back() -> None:
 
 
 def test_open_signup_lets_any_verified_google_account_in(g, monkeypatch) -> None:
-    opened = dataclasses.replace(g.runtime.settings, google_open_signup=True, contact="guaraci@exemplo.org")
+    opened = dataclasses.replace(g.runtime.settings, open_signup=True, contact="guaraci@exemplo.org")
     monkeypatch.setattr(g.runtime, "settings", opened)
     me = TestClient(g.module.app).get("/auth/me").json()
     assert me["auth"] == {"google": True, "open": True}

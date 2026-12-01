@@ -82,9 +82,10 @@ class HostedSettings:
     google_client_secret: Optional[str] = None
     # E-mails que entram aprovados no primeiro login com Google.
     preapproved_emails: Tuple[str, ...] = field(default_factory=tuple)
-    # Toda conta Google com e-mail verificado entra aprovada, sem esperar o
-    # administrador; cotas e limites continuam valendo e o bloqueio é pelo painel.
-    google_open_signup: bool = False
+    # Entrada aberta: quem se cadastra (por senha ou pelo Google, com e-mail
+    # verificado) entra aprovado, sem esperar o administrador; cotas e limites
+    # continuam valendo e o bloqueio é pelo painel.
+    open_signup: bool = False
     extra_public_paths: Tuple[str, ...] = field(default_factory=tuple)
 
     @property
@@ -134,7 +135,7 @@ class HostedSettings:
             janitor_interval_seconds=_env_int("GUARACI_JANITOR_SECONDS", 900),
             google_client_id=_env("GUARACI_GOOGLE_CLIENT_ID"),
             google_client_secret=_env("GUARACI_GOOGLE_CLIENT_SECRET"),
-            google_open_signup=_env_bool("GUARACI_GOOGLE_OPEN_SIGNUP", False),
+            open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),
             preapproved_emails=tuple(
                 sorted(
                     {

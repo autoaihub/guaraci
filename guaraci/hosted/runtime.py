@@ -434,6 +434,7 @@ class HostedRuntime:
                 raise HTTPException(403, "Peça acesso pelo botão Entrar com Google.")
             if not payload.consent:
                 raise HTTPException(400, "É preciso aceitar a política de privacidade.")
+            open_signup = rt.settings.open_signup
             try:
                 user = rt.accounts.register(
                     email=payload.email,
@@ -442,12 +443,15 @@ class HostedRuntime:
                     purpose=payload.purpose,
                     password=payload.password,
                     consent_version=rt.settings.privacy_version,
+                    status="approved" if open_signup else "pending",
                 )
             except AccountError as exc:
                 raise HTTPException(exc.status_code, str(exc)) from exc
             if user is not None:
                 rt.track(request, "signup", user_id=user.id)
             # Mesma resposta para e-mail novo ou já cadastrado.
+            if open_signup:
+                return {"message": "Cadastro feito. Entre com o seu e-mail e a senha."}
             return {
                 "message": "Cadastro recebido. Um administrador vai analisar o pedido; "
                 "tente entrar mais tarde para ver se o acesso foi liberado."
@@ -520,7 +524,7 @@ class HostedRuntime:
                     email=identity.email,
                     name=identity.name,
                     preapproved=(
-                        rt.settings.google_open_signup
+                        rt.settings.open_signup
                         or identity.email in rt.settings.preapproved_emails
                     ),
                     consent_version=rt.settings.privacy_version,
@@ -777,7 +781,7 @@ class HostedRuntime:
 
     def auth_payload(self) -> Dict[str, bool]:
         google = self.google is not None
-        return {"google": google, "open": google and self.settings.google_open_signup}
+        return {"google": google, "open": self.settings.open_signup}
 
     def me_payload(self, session: Session) -> Dict[str, Any]:
         return {

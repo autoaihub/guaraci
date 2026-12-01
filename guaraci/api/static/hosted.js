@@ -23,6 +23,8 @@ Object.assign(I18N.pt, {
   auth_signup_fail: "Não foi possível enviar o pedido.",
   auth_network: "Falha de conexão com o servidor.",
   auth_signup_done: "Pedido enviado. O acesso depende de aprovação.",
+  auth_tab_signup_open: "Criar conta",
+  auth_signup_btn_open: "Criar conta e entrar",
   auth_logging_note: "Para melhorar o serviço, registramos seus acessos, as telas visitadas e o endereço IP. Os detalhes estão na política de privacidade.",
   auth_google_btn: "Entrar com Google",
   auth_google_note: "Primeiro acesso? Entre com a sua conta Google. Quem ainda não está na lista da equipe fica aguardando a aprovação de um administrador.",
@@ -187,6 +189,8 @@ Object.assign(I18N.en, {
   auth_signup_fail: "Could not send the request.",
   auth_network: "Connection to the server failed.",
   auth_signup_done: "Request sent. Access depends on approval.",
+  auth_tab_signup_open: "Create account",
+  auth_signup_btn_open: "Create account and sign in",
   auth_logging_note: "To improve the service, we record your visits, the screens you open and your IP address. Details are in the privacy policy.",
   auth_google_btn: "Sign in with Google",
   auth_google_note: "First time here? Sign in with your Google account. People not yet on the team list wait for an administrator's approval.",
@@ -396,6 +400,7 @@ function safeUrl(url) {
 
 /* ═══ modo e sessão ═══ */
 let googleAuth = false;       // login com Google ligado no servidor
+let openSignup = false;       // cadastro entra na hora, sem aprovação (GUARACI_OPEN_SIGNUP)
 let adminPasswordOpen = false; // formulário de senha aberto (acesso de emergência)
 let entradaNotice = null;      // motivo que o callback do Google devolveu em ?entrada=
 
@@ -417,14 +422,20 @@ function applyContact(value) {
   });
 }
 
+function setI18n(id, key) {
+  const el = byId(id);
+  if (!el) return;
+  el.dataset.i18n = key;
+  el.textContent = t(key);
+}
+
 function applyMe(data) {
   if (data && data.auth) {
     googleAuth = Boolean(data.auth.google);
-    const note = byId("auth-google-note");
-    if (note) {
-      note.dataset.i18n = data.auth.open ? "auth_google_note_open" : "auth_google_note";
-      note.textContent = t(note.dataset.i18n);
-    }
+    openSignup = Boolean(data.auth.open);
+    setI18n("auth-google-note", openSignup ? "auth_google_note_open" : "auth_google_note");
+    setI18n("tab-signup", openSignup ? "auth_tab_signup_open" : "auth_tab_signup");
+    setI18n("signup-submit", openSignup ? "auth_signup_btn_open" : "auth_signup_btn");
   }
   if (data && "contact" in data) applyContact(data.contact);
   if (data && data.authenticated) {
@@ -715,11 +726,33 @@ async function submitSignup(event) {
       return;
     }
     byId("form-signup").reset();
-    showAuth("login", detailOf({ detail: raw.message }, t("auth_signup_done")), true);
+    const message = detailOf({ detail: raw.message }, t("auth_signup_done"));
+    if (openSignup && await enterAfterSignup(body.email, body.password)) return;
+    showAuth("login", message, true);
+    if (openSignup) byId("login-email").value = body.email;
   } catch (error) {
     showAuthMsg("signup-msg", t("auth_network"));
   } finally {
     btn.disabled = false;
+  }
+}
+
+/* Com a entrada aberta, a conta já nasce aprovada: entra direto com o que acabou
+   de ser digitado. Se não der (e-mail que já existia), cai na aba de login. */
+async function enterAfterSignup(email, password) {
+  try {
+    const response = await api("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password }),
+      keepOn401: true
+    });
+    if (!response.ok) return false;
+    applyMe(await readJson(response));
+    await enterApp();
+    return true;
+  } catch (error) {
+    return false;
   }
 }
 

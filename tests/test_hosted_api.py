@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import io
 import zipfile
@@ -160,6 +161,25 @@ def test_signup_needs_consent_and_approval(hosted) -> None:
     user = hosted.runtime.accounts.get_by_email("ana@exemplo.org")
     hosted.runtime.accounts.set_status(user.id, "approved")
     _login(hosted.module, "ana@exemplo.org")
+
+
+def test_open_signup_enters_without_approval(hosted, monkeypatch) -> None:
+    opened = dataclasses.replace(hosted.runtime.settings, open_signup=True)
+    monkeypatch.setattr(hosted.runtime, "settings", opened)
+    client = TestClient(hosted.module.app)
+    assert client.get("/auth/me").json()["auth"] == {"google": False, "open": True}
+
+    body = {"name": "Duda", "email": "duda@exemplo.org", "password": PASSWORD, "consent": True}
+    first = client.post("/auth/signup", json=body)
+    assert first.status_code == 202
+    assert client.post("/auth/signup", json=body).json() == first.json()
+    _login(hosted.module, "duda@exemplo.org")
+
+    # Bloqueio pelo painel continua valendo com a entrada aberta.
+    user = hosted.runtime.accounts.get_by_email("duda@exemplo.org")
+    hosted.runtime.accounts.set_status(user.id, "disabled")
+    blocked = client.post("/auth/login", json={"email": "duda@exemplo.org", "password": PASSWORD})
+    assert blocked.status_code == 403
 
 
 def test_wrong_password_is_generic_and_locks(hosted) -> None:
