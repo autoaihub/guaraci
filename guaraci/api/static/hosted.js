@@ -24,6 +24,23 @@ Object.assign(I18N.pt, {
   auth_network: "Falha de conexão com o servidor.",
   auth_signup_done: "Pedido enviado. O acesso depende de aprovação.",
   auth_logging_note: "Para melhorar o serviço, registramos seus acessos, as telas visitadas e o endereço IP. Os detalhes estão na política de privacidade.",
+  auth_google_btn: "Entrar com Google",
+  auth_google_note: "Primeiro acesso? Entre com a sua conta Google. Quem ainda não está na lista da equipe fica aguardando a aprovação de um administrador.",
+  auth_google_note_open: "Primeiro acesso? Entre com a sua conta Google e o acesso é liberado na hora.",
+  nav_contact: "Fale conosco",
+  auth_google_consent: "Ao continuar, você aceita a",
+  auth_admin_pw: "Acesso do administrador por e-mail e senha",
+  entrada_pending: "Pedido registrado. O seu acesso aguarda a aprovação de um administrador; tente entrar de novo mais tarde.",
+  entrada_denied: "Este acesso não está liberado. Fale com a equipe do Guaraci.",
+  entrada_mismatch: "Este e-mail já está ligado a outra conta Google.",
+  entrada_unverified: "O Google não confirmou este e-mail. Use uma conta com e-mail verificado.",
+  entrada_expired: "O pedido de entrada expirou. Clique em Entrar com Google de novo.",
+  entrada_cancelled: "A entrada foi cancelada na tela do Google.",
+  entrada_failed: "Não foi possível entrar com o Google. Tente de novo em instantes.",
+  adm_k_visits: "Visitas à página",
+  adm_k_visitors: "Visitantes (IPs)",
+  adm_th_visits: "Visitas",
+  adm_th_logins: "Logins",
   f_email: "E-mail",
   f_password: "Senha",
   f_name: "Nome completo",
@@ -160,6 +177,23 @@ Object.assign(I18N.en, {
   auth_network: "Connection to the server failed.",
   auth_signup_done: "Request sent. Access depends on approval.",
   auth_logging_note: "To improve the service, we record your visits, the screens you open and your IP address. Details are in the privacy policy.",
+  auth_google_btn: "Sign in with Google",
+  auth_google_note: "First time here? Sign in with your Google account. People not yet on the team list wait for an administrator's approval.",
+  auth_google_note_open: "First time here? Sign in with your Google account and access is granted right away.",
+  nav_contact: "Contact us",
+  auth_google_consent: "By continuing, you accept the",
+  auth_admin_pw: "Administrator access with e-mail and password",
+  entrada_pending: "Request recorded. Your access awaits an administrator's approval; try signing in again later.",
+  entrada_denied: "This access is not enabled. Contact the Guaraci team.",
+  entrada_mismatch: "This e-mail is already linked to another Google account.",
+  entrada_unverified: "Google did not confirm this e-mail. Use an account with a verified e-mail.",
+  entrada_expired: "The sign-in request expired. Click Sign in with Google again.",
+  entrada_cancelled: "Sign-in was cancelled on the Google screen.",
+  entrada_failed: "Could not sign in with Google. Try again in a moment.",
+  adm_k_visits: "Page visits",
+  adm_k_visitors: "Visitors (IPs)",
+  adm_th_visits: "Visits",
+  adm_th_logins: "Logins",
   f_email: "E-mail",
   f_password: "Password",
   f_name: "Full name",
@@ -338,7 +372,38 @@ function safeUrl(url) {
 }
 
 /* ═══ modo e sessão ═══ */
+let googleAuth = false;       // login com Google ligado no servidor
+let adminPasswordOpen = false; // formulário de senha aberto (acesso de emergência)
+let entradaNotice = null;      // motivo que o callback do Google devolveu em ?entrada=
+
+// Contato da equipe (GUARACI_CONTACT): e-mail vira mailto, endereço https vira link.
+function contactHref(value) {
+  const text = String(value || "").trim();
+  if (/^https:\/\//i.test(text)) return text;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return "mailto:" + text;
+  return null;
+}
+
+function applyContact(value) {
+  const href = contactHref(value);
+  ["nav-contact", "auth-contact"].forEach((id) => {
+    const el = byId(id);
+    if (!el) return;
+    if (href) el.setAttribute("href", href);
+    el.hidden = !href;
+  });
+}
+
 function applyMe(data) {
+  if (data && data.auth) {
+    googleAuth = Boolean(data.auth.google);
+    const note = byId("auth-google-note");
+    if (note) {
+      note.dataset.i18n = data.auth.open ? "auth_google_note_open" : "auth_google_note";
+      note.textContent = t(note.dataset.i18n);
+    }
+  }
+  if (data && "contact" in data) applyContact(data.contact);
   if (data && data.authenticated) {
     me = data;
     csrfToken = data.csrf || null;
@@ -478,8 +543,12 @@ function showAuthMsg(id, text) {
 
 function setAuthTab(tab) {
   const login = tab !== "signup";
-  byId("form-login").hidden = !login;
-  byId("form-signup").hidden = login;
+  byId("auth-google").hidden = !googleAuth;
+  byId("auth-tabs").hidden = googleAuth;
+  byId("form-login").hidden = googleAuth ? !adminPasswordOpen : !login;
+  byId("form-signup").hidden = googleAuth || login;
+  byId("admin-pw-toggle").setAttribute("aria-expanded", String(adminPasswordOpen));
+  showAuthMsg("google-msg", "");
   byId("tab-login").setAttribute("aria-selected", String(login));
   byId("tab-signup").setAttribute("aria-selected", String(!login));
   showAuthMsg("login-msg", "");
@@ -496,6 +565,11 @@ function showAuth(tab, notice, ok) {
   byId("nav-admin-wrap").hidden = true;
   setAuthTab(tab);
   byId("login-password").value = "";
+  if (!notice && entradaNotice) {
+    notice = t("entrada_" + entradaNotice);
+    ok = entradaNotice === "pending";
+    entradaNotice = null;
+  }
   if (notice) {
     const box = byId("auth-notice");
     box.textContent = notice;
@@ -504,8 +578,49 @@ function showAuth(tab, notice, ok) {
   }
   syncAuthLang();
   window.scrollTo({ top: 0 });
-  const field = byId(tab === "signup" ? "su-name" : "login-email");
+  const field = googleAuth && !adminPasswordOpen
+    ? byId("google-btn")
+    : byId(tab === "signup" ? "su-name" : "login-email");
   if (field) field.focus();
+}
+
+/* Pede ao servidor a URL do Google e segue para lá. O servidor grava um cookie
+   que prende o pedido a este navegador; a volta cai em /auth/google/callback. */
+async function startGoogle() {
+  const btn = byId("google-btn");
+  btn.disabled = true;
+  showAuthMsg("google-msg", "");
+  try {
+    const response = await api("/auth/google/start", { method: "POST", keepOn401: true });
+    const raw = await readJson(response);
+    const url = raw && typeof raw.url === "string" ? raw.url : "";
+    if (!response.ok || !url.startsWith("https://accounts.google.com/")) {
+      showAuthMsg("google-msg", detailOf(raw, t("entrada_failed")));
+      btn.disabled = false;
+      return;
+    }
+    window.location.assign(url);
+  } catch (error) {
+    showAuthMsg("google-msg", t("auth_network"));
+    btn.disabled = false;
+  }
+}
+
+function toggleAdminPassword() {
+  adminPasswordOpen = !adminPasswordOpen;
+  setAuthTab("login");
+  if (adminPasswordOpen) byId("login-email").focus();
+}
+
+/* Lê o ?entrada= da volta do Google e limpa a barra de endereço. */
+function readEntrada() {
+  const params = new URLSearchParams(window.location.search);
+  const value = params.get("entrada");
+  if (!value) return;
+  if (Object.prototype.hasOwnProperty.call(I18N.pt, "entrada_" + value)) entradaNotice = value;
+  params.delete("entrada");
+  const query = params.toString();
+  history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
 }
 
 async function submitLogin(event) {
@@ -595,6 +710,9 @@ async function logout() {
 }
 
 function initHosted() {
+  readEntrada();
+  byId("google-btn").addEventListener("click", startGoogle);
+  byId("admin-pw-toggle").addEventListener("click", toggleAdminPassword);
   document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       setAuthTab(btn.dataset.authTab);
@@ -749,6 +867,8 @@ async function adminOverview(seq) {
     tile(t("adm_k_users_total"), stats.users_total),
     tile(t("adm_k_users_pending"), stats.users_pending),
     tile(t("adm_k_users_approved"), stats.users_approved),
+    tile(t("adm_k_visits"), stats.visits),
+    tile(t("adm_k_visitors"), stats.visitors),
     tile(t("adm_k_active_users"), stats.active_users),
     tile(t("adm_k_distinct_ips"), stats.distinct_ips),
     tile(t("adm_k_logins"), stats.logins),
@@ -762,8 +882,9 @@ async function adminOverview(seq) {
 
   const perDay = Array.isArray(stats.per_day) ? stats.per_day : [];
   const maxViews = Math.max(0, ...perDay.map((row) => Number(row.views || 0)));
-  const dayRows = perDay.length === 0 ? [emptyRow(7, "adm_no_rows")] : perDay.map((row) => h("tr", null,
+  const dayRows = perDay.length === 0 ? [emptyRow(8, "adm_no_rows")] : perDay.map((row) => h("tr", null,
     h("td", { class: "c-id", text: String(row.day) }),
+    h("td", { class: "c-num", text: fmtInt(row.visits) }),
     h("td", { class: "c-num", text: fmtInt(row.users) }),
     h("td", { class: "c-num", text: fmtInt(row.anon_ips) }),
     h("td", { class: "c-num", text: fmtInt(row.views) }),
@@ -772,7 +893,7 @@ async function adminOverview(seq) {
     h("td", { class: "c-num", text: fmtInt(row.downloads) })
   ));
   const dayTable = tableOf(
-    ["adm_th_day", "adm_th_users", "adm_th_anon", "adm_th_views", h("th", { scope: "col" }), "adm_th_jobs", "adm_th_downloads"],
+    ["adm_th_day", "adm_th_visits", "adm_th_users", "adm_th_anon", "adm_th_views", h("th", { scope: "col" }), "adm_th_jobs", "adm_th_downloads"],
     dayRows
   );
 
@@ -834,7 +955,7 @@ async function adminUsers(seq) {
   const toolbar = h("div", { class: "adm-toolbar" }, h("span", { text: t("adm_filter_status") + ":" }), select);
 
   const reload = () => { adminState.seq += 1; adminUsers(adminState.seq); };
-  const rows = users.length === 0 ? [emptyRow(8, "adm_no_users")] : users.map((user) => {
+  const rows = users.length === 0 ? [emptyRow(9, "adm_no_users")] : users.map((user) => {
     const usage = user.usage || {};
     const quota = user.quota_jobs_day ? "/" + user.quota_jobs_day : "";
     const quick = [];
@@ -862,13 +983,14 @@ async function adminUsers(seq) {
       h("td", null, user.role === "admin" ? h("span", { class: "badge admin", text: t("adm_role_admin") }) : t("adm_role_user")),
       h("td", { class: "c-when", text: fmtDate(user.created_at) }),
       h("td", { class: "c-when", text: user.last_login_at ? fmtDate(user.last_login_at) : "--" }),
+      h("td", { class: "c-num", text: fmtInt(user.logins || 0) }),
       h("td", { class: "c-num", text: String(usage.last_24h || 0) + quota }),
       h("td", null, h("div", { class: "row-actions" }, quick))
     );
     return tr;
   });
   const table = tableOf(
-    ["adm_th_user", "adm_th_inst", "adm_th_status", "adm_th_role", "adm_th_created", "adm_th_last", "adm_th_quota", "adm_th_actions"],
+    ["adm_th_user", "adm_th_inst", "adm_th_status", "adm_th_role", "adm_th_created", "adm_th_last", "adm_th_logins", "adm_th_quota", "adm_th_actions"],
     rows, { clickable: users.length > 0 }
   );
   const detail = h("div", { id: "adm-detail" });

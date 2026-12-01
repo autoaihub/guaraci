@@ -118,7 +118,13 @@ def test_public_and_private_paths(hosted) -> None:
     assert client.get("/openapi.json").status_code == 404
     assert client.post("/downloads/snis", json={}).status_code == 404
     me = client.get("/auth/me").json()
-    assert me == {"mode": "hosted", "authenticated": False, "privacy_version": "2026-11"}
+    assert me == {
+        "mode": "hosted",
+        "authenticated": False,
+        "privacy_version": "2026-11",
+        "auth": {"google": False, "open": False},
+        "contact": None,
+    }
 
 
 def test_privacy_page_uses_configured_deadlines(hosted) -> None:

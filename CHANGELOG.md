@@ -25,13 +25,20 @@ quem não quer instalar nada. Sem a variável, a API segue local e sem login.
   um administrador. Senha em Argon2, sessão por cookie HttpOnly com token CSRF, bloqueio
   progressivo após falhas de login e comando `guaraci admin` para criar, aprovar, bloquear
   e copiar o banco.
+- **Login com Google.** Com `GUARACI_GOOGLE_CLIENT_ID` e `GUARACI_GOOGLE_CLIENT_SECRET`,
+  as pessoas entram pelo botão do Google (OpenID Connect com PKCE, `state` de uso único
+  preso ao navegador). Com `GUARACI_GOOGLE_OPEN_SIGNUP=true` qualquer conta Google com
+  e-mail verificado entra aprovada, sem esperar o administrador; sem ela, só quem está em
+  `GUARACI_PREAPPROVED_EMAILS`. A senha fica só como acesso de emergência do administrador,
+  e o link "Fale conosco" aparece quando `GUARACI_CONTACT` está preenchido.
 - **Fila multiusuário.** Pasta de saída imposta pelo servidor por usuário e por coleta,
   rodízio das vagas entre usuários, cotas (ativas e por dia, com cota própria por usuário),
   teto de volume estimado antes de enfileirar e corte por volume e por tempo durante a
   coleta. Os arquivos saem por links assinados, em separado ou num ZIP gerado em fluxo, e
   são apagados 48 horas depois.
-- **Registro de uso.** Login, telas, coletas e downloads com usuário, IP e navegador, num
-  painel de administração com usuários ativos, IPs distintos, fontes e telas mais usadas e
+- **Registro de uso.** Visitas à página (também de quem não entrou), login, telas,
+  coletas e downloads com usuário, IP e navegador, num painel de administração com
+  visitantes, usuários ativos, IPs distintos, logins por conta, fontes e telas mais usadas e
   a jornada de cada pessoa. O IP é reduzido à rede após 30 dias e o registro some após 365,
   como descreve `/privacidade`.
 - **Implantação sem Docker nem sudo** em `deploy/hospedado/` (instalação, arquivo de

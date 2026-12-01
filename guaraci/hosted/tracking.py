@@ -17,6 +17,7 @@ from typing import Dict, List, Optional
 from guaraci.hosted.db import Database
 
 KINDS = {
+    "visit",
     "signup",
     "login_ok",
     "login_fail",
@@ -118,6 +119,8 @@ class Tracker:
             """SELECT substr(at, 1, 10) AS day,
                       COUNT(DISTINCT user_id) AS users,
                       COUNT(DISTINCT CASE WHEN user_id IS NULL THEN ip END) AS anon_ips,
+                      SUM(kind = 'visit') AS visits,
+                      COUNT(DISTINCT CASE WHEN kind = 'visit' THEN ip END) AS visitors,
                       SUM(kind = 'page_view') AS views,
                       SUM(kind = 'job_create') AS jobs,
                       SUM(kind = 'download') AS downloads
@@ -145,6 +148,13 @@ class Tracker:
                 "SELECT COUNT(DISTINCT user_id) FROM events WHERE at >= ? AND user_id IS NOT NULL",
                 (since,),
             ),
+            "visits": scalar(
+                "SELECT COUNT(*) FROM events WHERE kind = 'visit' AND at >= ?", (since,)
+            ),
+            "visitors": scalar(
+                "SELECT COUNT(DISTINCT ip) FROM events WHERE kind = 'visit' AND at >= ? AND ip IS NOT NULL",
+                (since,),
+            ),
             "distinct_ips": scalar(
                 "SELECT COUNT(DISTINCT ip) FROM events WHERE at >= ? AND ip IS NOT NULL", (since,)
             ),
@@ -168,6 +178,14 @@ class Tracker:
             "top_sources": [dict(row) for row in top_sources],
             "top_views": [dict(row) for row in top_views],
         }
+
+    def logins_per_user(self) -> Dict[int, int]:
+        """Quantos logins cada conta fez, no período que a retenção guarda."""
+        rows = self.db.all(
+            """SELECT user_id, COUNT(*) AS n FROM events
+               WHERE kind = 'login_ok' AND user_id IS NOT NULL GROUP BY user_id"""
+        )
+        return {int(row["user_id"]): int(row["n"]) for row in rows}
 
     def journey(
         self, *, user_id: Optional[int] = None, session_id: Optional[str] = None, limit: int = 500

@@ -6,7 +6,7 @@ O código do modo fica em `guaraci/hosted/`; a fila multiusuário, em `guaraci/s
 
 ## Como funciona
 
-A pessoa pede acesso pela própria interface (nome, e-mail, instituição, finalidade e aceite da política de privacidade) e a conta fica pendente até um administrador aprovar. Depois do login, ela navega pelo catálogo e pede coletas como na versão local. A diferença é que a coleta entra numa fila no servidor e, quando termina, os arquivos aparecem para download por links assinados, válidos por 6 horas. Os arquivos ficam no servidor por 48 horas e então são apagados.
+Com o login do Google configurado, a pessoa entra pelo botão "Entrar com Google". Com `GUARACI_GOOGLE_OPEN_SIGNUP=true`, toda conta Google com e-mail verificado entra aprovada na hora, e o administrador bloqueia pelo painel quem não deve usar; as cotas e os limites de volume valem para todos. Sem essa opção, só quem está na lista de pré-aprovados (`GUARACI_PREAPPROVED_EMAILS`) entra direto e os demais ficam pendentes até um administrador aprovar no painel. Se `GUARACI_CONTACT` tiver um e-mail ou um endereço https, a interface mostra o link "Fale conosco" no menu e na tela de entrada. A senha passa a valer só para administrador, como acesso de emergência. Sem o Google configurado, vale o modo antigo: a pessoa pede acesso pela própria interface (nome, e-mail, instituição, finalidade e aceite da política de privacidade) e a conta fica pendente até um administrador aprovar. Depois do login, ela navega pelo catálogo e pede coletas como na versão local. A diferença é que a coleta entra numa fila no servidor e, quando termina, os arquivos aparecem para download por links assinados, válidos por 6 horas. Os arquivos ficam no servidor por 48 horas e então são apagados.
 
 A fila roda dentro do processo da API, por isso o serviço sobe com **um único processo** do uvicorn. As vagas são divididas em rodízio: com duas vagas e um usuário com três coletas na fila, quem chega depois não espera as três terminarem.
 
@@ -15,6 +15,7 @@ A fila roda dentro do processo da API, por isso o serviço sobe com **um único 
 | Risco | Proteção | Onde |
 |---|---|---|
 | Senha vazada do banco | Hash Argon2; só o hash é guardado | `hosted/accounts.py` |
+| Login com Google | Fluxo de código com PKCE; `state` de uso único, válido por 10 min e preso ao navegador por cookie próprio; `nonce`, emissor, audiência e validade do `id_token` conferidos; só e-mail verificado pelo Google; conta presa ao `sub` do Google depois do primeiro login | `hosted/google.py`, `hosted/runtime.py` |
 | Força bruta no login | Bloqueio após 5 falhas por e-mail ou 20 por IP em 15 min, com espera crescente de 60 s até 1 h; mensagem igual para e-mail inexistente e senha errada | `hosted/accounts.py` |
 | Roubo de sessão | Cookie `__Host-` HttpOnly, Secure e SameSite=Lax; no banco fica só o SHA-256 do token; sessão vence após 12 h sem uso | `hosted/accounts.py`, `hosted/runtime.py` |
 | Requisição forjada (CSRF) | Token por sessão no cabeçalho `X-CSRF-Token` e conferência do `Origin` | `hosted/runtime.py` |
@@ -30,7 +31,7 @@ Todos os números acima são o padrão de `hosted/settings.py` e mudam pelo arqu
 
 ### Registro de uso
 
-Ficam registrados cadastro, login (com falhas e bloqueios), saída, telas visitadas, estimativas, coletas pedidas, recusadas, canceladas e refeitas, downloads e ações de administração, cada um com data, usuário, sessão, IP e navegador. O painel de administração mostra usuários ativos, IPs distintos, logins, coletas e downloads por dia, as fontes mais pedidas, as telas mais vistas e a jornada de cada usuário.
+Ficam registrados visitas à página (inclusive de quem não entrou), cadastro, login (com o método, senha ou Google, e com falhas e bloqueios), saída, telas visitadas, estimativas, coletas pedidas, recusadas, canceladas e refeitas, downloads e ações de administração, cada um com data, usuário, sessão, IP e navegador. O painel de administração mostra visitas e visitantes distintos, usuários ativos, IPs distintos, logins (no total e por conta), coletas e downloads por dia, as fontes mais pedidas, as telas mais vistas e a jornada de cada usuário.
 
 Como IP é dado pessoal, o registro segue a política de `/privacidade`: depois de 30 dias o IP é reduzido à rede (/24 no IPv4, /48 no IPv6) e o navegador vira só a família; depois de 365 dias o evento é apagado. A exclusão de uma conta desliga dela os eventos que restarem. A faxina roda a cada 15 minutos dentro do próprio serviço.
 
@@ -69,6 +70,14 @@ Para atualizar: `git pull` e `bash deploy/hospedado/instalar.sh`, seguido de `sy
 
 - **FTP de saída.** As bases do DATASUS (SIM, SINAN, SIH, SIA, CNES e outras) vêm de `ftp.datasus.gov.br`, e a saída na porta 21 está bloqueada no servidor. Enquanto não for liberada (porta 21 e as portas passivas), essas fontes falham; as que usam HTTPS funcionam.
 - **Memória e disco.** Com 4 GB de RAM e 46 GB de disco, o padrão de 2 coletas simultâneas e 2 GB por coleta é o teto prudente. Para coletas maiores, a máquina precisaria de pelo menos 8 GB de RAM e de um volume separado para `GUARACI_OUTPUT_ROOT`.
+
+## Login com Google
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e configure a tela de consentimento OAuth como **Externo**, com os escopos `openid`, `email` e `profile`. Esses escopos não pedem verificação do Google; publique o app ("Em produção") para que qualquer conta Google consiga entrar.
+2. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo **Aplicativo da Web**, com o URI de redirecionamento autorizado `https://guaraci.sabiadatalake.com.br/auth/google/callback`.
+3. Ponha o ID e o segredo em `GUARACI_GOOGLE_CLIENT_ID` e `GUARACI_GOOGLE_CLIENT_SECRET` no `~/guaraci.env`, a lista da equipe em `GUARACI_PREAPPROVED_EMAILS` e reinicie o serviço (`systemctl --user restart guaraci`).
+
+O serviço recusa subir com só um dos dois valores do cliente, ou com `GUARACI_PUBLIC_ORIGIN` fora de `https`. Conta que já existia com o mesmo e-mail é vinculada ao Google no primeiro login. Quem não tem conta Google pode criar uma com o próprio e-mail institucional, sem Gmail.
 
 ## Administração
 

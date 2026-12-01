@@ -8,7 +8,7 @@ import secrets
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
@@ -19,6 +19,8 @@ _EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 PASSWORD_MIN = 10
 PASSWORD_MAX = 256
 STATUSES = ("pending", "approved", "rejected", "disabled")
+# Conta que só entra pelo Google: não é hash argon2, então nenhuma senha confere.
+_NO_PASSWORD = "!google"
 
 # Bloqueio de força bruta: depois de N falhas na janela, o tempo de espera
 # dobra a cada nova falha, até o teto.
@@ -274,8 +276,14 @@ class Accounts:
             (normalize_email(email), ip, time.time()),
         )
 
-    def authenticate(self, email: str, password: str, ip: Optional[str]) -> User:
-        """Confere a senha. Erros são genéricos para não revelar se a conta existe."""
+    def authenticate(
+        self, email: str, password: str, ip: Optional[str], *, admin_only: bool = False
+    ) -> User:
+        """Confere a senha. Erros são genéricos para não revelar se a conta existe.
+
+        Com ``admin_only`` (login com Google ligado), a senha só abre conta de
+        administrador: é o acesso de emergência, e todo o resto entra pelo Google.
+        """
         wait = self.lock_seconds_remaining(email, ip)
         if wait > 0:
             raise AccountError(
@@ -307,8 +315,68 @@ class Accounts:
             )
         if user.status in {"rejected", "disabled"}:
             raise AccountError("Este acesso não está liberado.", status_code=403)
+        if admin_only and not user.is_admin:
+            raise AccountError("Entre pelo botão do Google.", status_code=403)
         self.db.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (_iso(), user.id))
         return self.get(user.id)  # type: ignore[return-value]
+
+    def login_google(
+        self,
+        *,
+        sub: str,
+        email: str,
+        name: str,
+        preapproved: bool,
+        consent_version: Optional[str],
+    ) -> Tuple[User, bool]:
+        """Entrada pelo Google. Devolve a conta e se ela acabou de ser criada.
+
+        A conta é achada pelo ``sub`` do Google e, na primeira vez, pelo e-mail
+        verificado, que fica vinculado ao ``sub``. Quem está na lista de
+        pré-aprovados entra direto; os demais ficam aguardando o administrador.
+        Quem chama confere ``status`` antes de abrir sessão.
+        """
+        email_norm = normalize_email(email)
+        row = self.db.one("SELECT * FROM users WHERE google_sub = ?", (sub,))
+        created = False
+        if row is None:
+            row = self.db.one("SELECT * FROM users WHERE email = ?", (email_norm,))
+            if row is not None:
+                if row["google_sub"] and row["google_sub"] != sub:
+                    raise AccountError("Este e-mail já está ligado a outra conta Google.", status_code=403)
+                self.db.execute("UPDATE users SET google_sub = ? WHERE id = ?", (sub, row["id"]))
+        if row is None:
+            if not _EMAIL_RE.match(email_norm):
+                raise AccountError("O Google não informou um e-mail válido.")
+            now = _iso()
+            status = "approved" if preapproved else "pending"
+            cursor = self.db.execute(
+                """INSERT INTO users (email, name, institution, purpose, password_hash, role,
+                       status, created_at, approved_at, consent_version, consent_at, google_sub)
+                   VALUES (?, ?, '', '', ?, 'user', ?, ?, ?, ?, ?, ?)""",
+                (
+                    email_norm,
+                    self._clean(name, 120) or email_norm,
+                    _NO_PASSWORD,
+                    status,
+                    now,
+                    now if preapproved else None,
+                    consent_version,
+                    now if consent_version else None,
+                    sub,
+                ),
+            )
+            user = self.get(int(cursor.lastrowid))
+            created = True
+        else:
+            user = _user_from_row(self.db.one("SELECT * FROM users WHERE id = ?", (row["id"],)))
+        assert user is not None
+        if user.status == "pending" and preapproved:
+            user = self.set_status(user.id, "approved")
+        if user.status == "approved":
+            self.db.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (_iso(), user.id))
+            user = self.get(user.id)
+        return user, created  # type: ignore[return-value]
 
     # -- sessões ---------------------------------------------------------
     def create_session(self, user: User, *, ip: Optional[str], user_agent: Optional[str]) -> tuple[str, Session]:

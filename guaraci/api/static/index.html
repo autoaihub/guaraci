@@ -33,12 +33,23 @@
       <button id="auth-lang" class="btn btn-sm btn-sq lang-btn" type="button" aria-label="Switch to English">EN</button>
     </div>
 
-    <div class="auth-tabs" role="tablist">
+    <div class="auth-tabs" id="auth-tabs" role="tablist">
       <button type="button" role="tab" id="tab-login" data-auth-tab="login" aria-selected="true" data-i18n="auth_tab_login">Entrar</button>
       <button type="button" role="tab" id="tab-signup" data-auth-tab="signup" aria-selected="false" data-i18n="auth_tab_signup">Pedir acesso</button>
     </div>
 
     <div class="auth-notice" id="auth-notice" role="status" hidden></div>
+
+    <div class="auth-google" id="auth-google" hidden>
+      <button class="btn btn-sq auth-google-btn" id="google-btn" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span data-i18n="auth_google_btn">Entrar com Google</span>
+      </button>
+      <p class="auth-privacy" id="auth-google-note" data-i18n="auth_google_note">Primeiro acesso? Entre com a sua conta Google. Quem ainda não está na lista da equipe fica aguardando a aprovação de um administrador.</p>
+      <p class="auth-privacy"><span data-i18n="auth_google_consent">Ao continuar, você aceita a</span> <a href="/privacidade" target="_blank" rel="noopener" data-i18n="consent_link">política de privacidade</a>.</p>
+      <div class="auth-msg" id="google-msg" role="alert" hidden></div>
+      <button class="auth-link" id="admin-pw-toggle" type="button" aria-expanded="false" aria-controls="form-login" data-i18n="auth_admin_pw">Acesso do administrador por e-mail e senha</button>
+    </div>
 
     <form class="auth-form" id="form-login" novalidate>
       <div class="field">
@@ -87,7 +98,7 @@
       <button class="btn btn-primary btn-sq auth-submit" id="signup-submit" type="submit" data-i18n="auth_signup_btn">Enviar pedido de acesso</button>
     </form>
 
-    <p class="auth-foot"><a href="/privacidade" target="_blank" rel="noopener" data-i18n="nav_privacy">Privacidade</a></p>
+    <p class="auth-foot"><a href="/privacidade" target="_blank" rel="noopener" data-i18n="nav_privacy">Privacidade</a><a id="auth-contact" href="#" target="_blank" rel="noopener" data-i18n="nav_contact" hidden>Fale conosco</a></p>
   </div>
 </div>
 
@@ -146,6 +157,10 @@
     <a class="nav-item" id="nav-privacy" href="/privacidade" target="_blank" rel="noopener" hidden>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
       <span data-i18n="nav_privacy">Privacidade</span>
+    </a>
+    <a class="nav-item" id="nav-contact" href="#" target="_blank" rel="noopener" hidden>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5 8 9l5.5-4.5"/></svg>
+      <span data-i18n="nav_contact">Fale conosco</span>
     </a>
 
     <div class="sidebar-foot">

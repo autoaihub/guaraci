@@ -29,6 +29,7 @@
   <table>
     <tr><th>Dado</th><th>Para quê</th><th>Por quanto tempo</th></tr>
     <tr><td>Nome, e-mail, instituição e finalidade de uso, informados no cadastro</td><td>Avaliar o pedido de acesso, identificar a conta e entrar em contato sobre o serviço</td><td>Enquanto a conta existir</td></tr>
+    <tr><td>Identificador da conta Google (quando você entra pelo Google), além do nome e do e-mail que o Google informa</td><td>Reconhecer a sua conta nas próximas entradas. O Google confere a senha; o Guaraci não a recebe</td><td>Enquanto a conta existir</td></tr>
     <tr><td>Senha</td><td>Entrar na conta. Guardamos só o resultado de um hash Argon2, nunca a senha em si</td><td>Enquanto a conta existir</td></tr>
     <tr><td>Registro de uso: entradas e saídas da conta, telas visitadas, coletas pedidas, downloads, com data, endereço IP e navegador</td><td>Segurança (detectar abuso e tentativas de invasão) e melhoria do serviço (entender que fontes e telas são mais usadas e onde as pessoas travam)</td><td>O IP completo e o navegador detalhado ficam {{IP_DAYS}} dias; depois o IP é reduzido à rede (os últimos dígitos são apagados) e o navegador vira só a família (Chrome, Firefox...). O registro é apagado após {{EVENT_DAYS}} dias</td></tr>
     <tr><td>Arquivos gerados pelas suas coletas</td><td>Permitir o download</td><td>Apagados {{OUTPUT_HOURS}} horas depois de a coleta terminar</td></tr>

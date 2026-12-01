@@ -68,6 +68,18 @@ _MIGRATIONS: Sequence[str] = (
     CREATE INDEX idx_events_user ON events(user_id, at);
     CREATE INDEX idx_events_kind ON events(kind, at);
     """,
+    # 2: login com Google (identidade estável do Google e state de uso único)
+    """
+    ALTER TABLE users ADD COLUMN google_sub TEXT;
+    CREATE UNIQUE INDEX idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+    CREATE TABLE oauth_states (
+        state_hash TEXT PRIMARY KEY,
+        binder_hash TEXT NOT NULL,
+        nonce TEXT NOT NULL,
+        verifier TEXT NOT NULL,
+        created_at REAL NOT NULL
+    );
+    """,
 )
 
 

@@ -8,6 +8,7 @@ segredo, raiz de saídas e banco configurados.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Tuple
@@ -75,11 +76,28 @@ class HostedSettings:
     rate_discovery_per_hour: int = 30
     rate_jobs_per_hour: int = 30
     janitor_interval_seconds: int = 900
+    # Login com Google: ligado quando há cliente e segredo. A senha passa a
+    # valer só para administrador (acesso de emergência).
+    google_client_id: Optional[str] = None
+    google_client_secret: Optional[str] = None
+    # E-mails que entram aprovados no primeiro login com Google.
+    preapproved_emails: Tuple[str, ...] = field(default_factory=tuple)
+    # Toda conta Google com e-mail verificado entra aprovada, sem esperar o
+    # administrador; cotas e limites continuam valendo e o bloqueio é pelo painel.
+    google_open_signup: bool = False
     extra_public_paths: Tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def hosted(self) -> bool:
         return self.mode == "hosted"
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def google_redirect_uri(self) -> str:
+        return (self.public_origin or "").rstrip("/") + "/auth/google/callback"
 
     @classmethod
     def from_env(cls) -> "HostedSettings":
@@ -114,6 +132,18 @@ class HostedSettings:
             rate_discovery_per_hour=_env_int("GUARACI_RATE_DISCOVERY_PER_HOUR", 30),
             rate_jobs_per_hour=_env_int("GUARACI_RATE_JOBS_PER_HOUR", 30),
             janitor_interval_seconds=_env_int("GUARACI_JANITOR_SECONDS", 900),
+            google_client_id=_env("GUARACI_GOOGLE_CLIENT_ID"),
+            google_client_secret=_env("GUARACI_GOOGLE_CLIENT_SECRET"),
+            google_open_signup=_env_bool("GUARACI_GOOGLE_OPEN_SIGNUP", False),
+            preapproved_emails=tuple(
+                sorted(
+                    {
+                        item.strip().lower()
+                        for item in re.split(r"[,;\s]+", _env("GUARACI_PREAPPROVED_EMAILS", "") or "")
+                        if item.strip()
+                    }
+                )
+            ),
         )
 
     def validate(self) -> None:
@@ -125,6 +155,10 @@ class HostedSettings:
             problems.append("GUARACI_SECRET_KEY ausente ou curta (mínimo 32 caracteres).")
         if self.output_root is None:
             problems.append("GUARACI_OUTPUT_ROOT não definido.")
+        if bool(self.google_client_id) != bool(self.google_client_secret):
+            problems.append("Login com Google pede GUARACI_GOOGLE_CLIENT_ID e GUARACI_GOOGLE_CLIENT_SECRET juntos.")
+        if self.google_enabled and not (self.public_origin or "").startswith("https://"):
+            problems.append("Login com Google pede GUARACI_PUBLIC_ORIGIN em https.")
         if problems:
             raise RuntimeError("Modo hospedado mal configurado: " + " ".join(problems))
 

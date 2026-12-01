@@ -16,13 +16,21 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Response,
+    StreamingResponse,
+)
 from loguru import logger
 from pydantic import BaseModel, Field
 
 from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
 from guaraci.hosted.db import Database
+from guaraci.hosted.google import GoogleAuth, GoogleError
 from guaraci.hosted.ratelimit import RateLimiter
 from guaraci.hosted.settings import HostedSettings
 from guaraci.hosted.tracking import Tracker, clean_view
@@ -44,7 +52,13 @@ _PUBLIC_EXACT = {
     "/auth/signup",
     "/auth/logout",
     "/auth/me",
+    "/auth/google/start",
+    "/auth/google/callback",
 }
+# Rotas sem sessão que abrem uma: conferem Origin em vez do token CSRF.
+_LOGIN_PATHS = {"/auth/login", "/auth/signup", "/auth/google/start"}
+# Motivos que o callback do Google devolve à tela de entrada (?entrada=...).
+_GOOGLE_OUTCOMES = {"pending", "denied", "mismatch", "unverified", "expired", "cancelled", "failed"}
 _PUBLIC_PREFIXES = ("/static/", "/files/")
 # Caminhos que somem no modo hospedado (abrem pasta local, baixam na requisição,
 # documentam a API inteira para quem não está logado).
@@ -103,6 +117,15 @@ class HostedRuntime:
         self.limiter = RateLimiter()
         self.signer = LinkSigner(settings.secret_key)
         self.cookie_name = "__Host-guaraci" if settings.cookie_secure else "guaraci_session"
+        self.google_cookie = "__Host-guaraci-g" if settings.cookie_secure else "guaraci_g"
+        self.google: Optional[GoogleAuth] = None
+        if settings.google_enabled:
+            self.google = GoogleAuth(
+                self.db,
+                client_id=settings.google_client_id or "",
+                client_secret=settings.google_client_secret or "",
+                redirect_uri=settings.google_redirect_uri,
+            )
         self._stop = threading.Event()
         self._janitor: Optional[threading.Thread] = None
         root = settings.output_root.resolve() if settings.output_root else None
@@ -205,6 +228,8 @@ class HostedRuntime:
     def run_janitor_once(self) -> Dict[str, Any]:
         purged = self.jobs.purge_expired_outputs()
         self.accounts.purge()
+        if self.google is not None:
+            self.google.purge()
         retention = self.tracker.apply_retention(
             ip_days=self.settings.ip_retention_days,
             event_days=self.settings.event_retention_days,
@@ -249,7 +274,7 @@ class HostedRuntime:
                 )
 
         wait = self.limiter.hit("ip", ip, capacity=settings.rate_ip_per_minute, period=60)
-        if not wait and path in {"/auth/login", "/auth/signup"} and request.method == "POST":
+        if not wait and path in _LOGIN_PATHS and request.method == "POST":
             wait = self.limiter.hit("auth", ip, capacity=settings.rate_auth_per_minute, period=60)
             if not wait and path == "/auth/signup":
                 wait = self.limiter.hit(
@@ -272,7 +297,7 @@ class HostedRuntime:
         if request.method in _UNSAFE:
             if not self._origin_ok(request):
                 return self._headers(JSONResponse({"detail": "Origem não permitida."}, status_code=403))
-            if session is not None and path not in {"/auth/login", "/auth/signup"}:
+            if session is not None and path not in _LOGIN_PATHS:
                 if request.headers.get("x-csrf-token") != session.csrf_token:
                     return self._headers(
                         JSONResponse({"detail": "Token CSRF ausente ou inválido."}, status_code=403)
@@ -291,6 +316,9 @@ class HostedRuntime:
                     return self._too_many(wait)
 
         response = await call_next(request)
+        if request.method == "GET" and path in {"/", "/ui"} and response.status_code == 200:
+            # Visita à página, com ou sem login: conta também quem só olhou.
+            self.track(request, "visit")
         return self._headers(response)
 
     def _too_many(self, wait: float) -> Response:
@@ -323,6 +351,8 @@ class HostedRuntime:
 
         @router.post("/auth/signup", status_code=202)
         def signup(payload: SignupRequest, request: Request) -> Dict[str, str]:
+            if rt.google is not None:
+                raise HTTPException(403, "Peça acesso pelo botão Entrar com Google.")
             if not payload.consent:
                 raise HTTPException(400, "É preciso aceitar a política de privacidade.")
             try:
@@ -348,7 +378,9 @@ class HostedRuntime:
         def login(payload: LoginRequest, request: Request) -> Response:
             ip = rt.client_ip(request)
             try:
-                user = rt.accounts.authenticate(payload.email, payload.password, ip)
+                user = rt.accounts.authenticate(
+                    payload.email, payload.password, ip, admin_only=rt.google is not None
+                )
             except AccountError as exc:
                 kind = "lockout" if exc.status_code == 429 else "login_fail"
                 known = rt.accounts.get_by_email(payload.email)
@@ -363,8 +395,86 @@ class HostedRuntime:
                 user, ip=ip, user_agent=request.headers.get("user-agent")
             )
             request.state.session = session
-            rt.track(request, "login_ok")
+            rt.track(request, "login_ok", meta={"method": "password"})
             response = JSONResponse(rt.me_payload(session))
+            rt._set_cookie(response, token)
+            return response
+
+        @router.post("/auth/google/start")
+        def google_start() -> Response:
+            if rt.google is None:
+                raise HTTPException(404, "Login com Google não configurado.")
+            url, binder = rt.google.start()
+            response = JSONResponse({"url": url})
+            response.set_cookie(
+                rt.google_cookie,
+                binder,
+                max_age=600,
+                httponly=True,
+                secure=rt.settings.cookie_secure,
+                samesite="lax",
+                path="/",
+            )
+            return response
+
+        @router.get("/auth/google/callback", include_in_schema=False)
+        def google_callback(
+            request: Request,
+            state: str = Query("", max_length=200),
+            code: str = Query("", max_length=2000),
+            error: str = Query("", max_length=200),
+        ) -> Response:
+            if rt.google is None:
+                raise HTTPException(404, "Login com Google não configurado.")
+            user = None
+            try:
+                if error:
+                    raise GoogleError(
+                        "cancelled" if error == "access_denied" else "failed",
+                        f"Google devolveu erro: {error}",
+                    )
+                identity = rt.google.finish(
+                    state=state, code=code, binder=request.cookies.get(rt.google_cookie)
+                )
+                user, created = rt.accounts.login_google(
+                    sub=identity.sub,
+                    email=identity.email,
+                    name=identity.name,
+                    preapproved=(
+                        rt.settings.google_open_signup
+                        or identity.email in rt.settings.preapproved_emails
+                    ),
+                    consent_version=rt.settings.privacy_version,
+                )
+                if created:
+                    rt.track(request, "signup", user_id=user.id, meta={"method": "google"})
+                outcome = {"approved": "ok", "pending": "pending"}.get(user.status, "denied")
+            except GoogleError as exc:
+                outcome = exc.code if exc.code in _GOOGLE_OUTCOMES else "failed"
+                logger.warning(f"Login com Google recusado ({outcome}): {exc}")
+            except AccountError as exc:
+                outcome = "mismatch" if exc.status_code == 403 else "failed"
+                logger.warning(f"Login com Google recusado ({outcome}): {exc}")
+            except Exception as exc:  # noqa: BLE001 - a pessoa volta à tela com aviso
+                outcome = "failed"
+                logger.error(f"Falha no login com Google: {exc}")
+            if outcome != "ok" or user is None:
+                rt.track(
+                    request,
+                    "login_fail",
+                    user_id=user.id if user is not None else None,
+                    meta={"method": "google", "reason": outcome},
+                )
+                response = RedirectResponse(f"/?entrada={outcome}", status_code=303)
+                response.delete_cookie(rt.google_cookie, path="/", secure=rt.settings.cookie_secure)
+                return response
+            token, session = rt.accounts.create_session(
+                user, ip=rt.client_ip(request), user_agent=request.headers.get("user-agent")
+            )
+            request.state.session = session
+            rt.track(request, "login_ok", meta={"method": "google"})
+            response = RedirectResponse("/", status_code=303)
+            response.delete_cookie(rt.google_cookie, path="/", secure=rt.settings.cookie_secure)
             rt._set_cookie(response, token)
             return response
 
@@ -386,6 +496,8 @@ class HostedRuntime:
                     "mode": "hosted",
                     "authenticated": False,
                     "privacy_version": rt.settings.privacy_version,
+                    "auth": rt.auth_payload(),
+                    "contact": rt.settings.contact,
                 }
             return rt.me_payload(session)
 
@@ -469,9 +581,11 @@ class HostedRuntime:
         @router.get("/admin/users")
         def admin_users(status: Optional[str] = None) -> List[Dict[str, Any]]:
             items = []
+            logins = rt.tracker.logins_per_user()
             for user in rt.accounts.list(status):
                 data = user.public()
                 data["usage"] = rt.jobs.owner_usage(str(user.id))
+                data["logins"] = logins.get(user.id, 0)
                 items.append(data)
             return items
 
@@ -568,6 +682,10 @@ class HostedRuntime:
 
         return router
 
+    def auth_payload(self) -> Dict[str, bool]:
+        google = self.google is not None
+        return {"google": google, "open": google and self.settings.google_open_signup}
+
     def me_payload(self, session: Session) -> Dict[str, Any]:
         return {
             "mode": "hosted",
@@ -575,6 +693,8 @@ class HostedRuntime:
             "user": session.user.public(),
             "csrf": session.csrf_token,
             "privacy_version": self.settings.privacy_version,
+            "auth": self.auth_payload(),
+            "contact": self.settings.contact,
             **self.limits_payload(session),
         }
 
