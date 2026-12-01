@@ -27,6 +27,13 @@ fi
 echo "2/4 Dependências"
 .venv/bin/python -m pip install --quiet --upgrade pip
 .venv/bin/python -m pip install --quiet -e ".[datasus,api,trabalho]"
+# Máquina virtual sem AVX2 (CPU "QEMU Virtual CPU", por exemplo): o Polars padrão
+# encerra o processo com "Instrução ilegal". O runtime compatível resolve.
+if [ -r /proc/cpuinfo ] && ! grep -qw avx2 /proc/cpuinfo; then
+  POLARS_VERSION="$(.venv/bin/python -c 'import importlib.metadata as m; print(m.version("polars"))')"
+  echo "   CPU sem AVX2: instalando o runtime compatível do Polars $POLARS_VERSION"
+  .venv/bin/python -m pip install --quiet "polars[rtcompat]==$POLARS_VERSION"
+fi
 
 echo "3/4 Configuração"
 if [ ! -f "$ENV_FILE" ]; then
