@@ -85,6 +85,17 @@ const I18N = {
     estimate_result: "<strong>{docs} arquivos{size}</strong> estimados na fonte para esses filtros.",
     estimate_size: " · ~{size}",
     estimate_fail: "Não foi possível estimar: {err}",
+    err_side_source: "Lado da fonte",
+    err_side_user: "Recorte pedido",
+    err_side_guaraci: "Lado do Guaraci",
+    err_unreachable: "A fonte não respondeu à conexão. Ela pode estar fora do ar, ou a rede entre o servidor do Guaraci e ela está bloqueada. Tente mais tarde ou escolha outra fonte.",
+    err_upstream: "A fonte respondeu com erro ou com resposta incompleta. O problema está do lado dela; tente de novo em alguns minutos.",
+    err_not_found: "A fonte não tem dados para esse recorte. Confira anos, meses e UFs.",
+    err_invalid: "Algum filtro não vale para esta fonte. Confira os parâmetros.",
+    err_limit: "O pedido passou do teto de volume ou de tempo do servidor. Reduza o recorte (menos anos ou UFs).",
+    err_no_files: "A coleta terminou sem nenhum arquivo baixado.",
+    err_internal: "Falha do próprio Guaraci. Ela ficou registrada para correção.",
+    err_ref: "registro {n}",
     btn_submit: "Iniciar coleta",
     btn_change_source: "← Trocar fonte",
     btn_cancel: "Cancelar",
@@ -202,6 +213,17 @@ const I18N = {
     estimate_result: "<strong>{docs} files{size}</strong> estimated at the source for these filters.",
     estimate_size: " · ~{size}",
     estimate_fail: "Could not estimate: {err}",
+    err_side_source: "Source side",
+    err_side_user: "Requested filters",
+    err_side_guaraci: "Guaraci side",
+    err_unreachable: "The source did not answer the connection. It may be down, or the network between the Guaraci server and it is blocked. Try later or pick another source.",
+    err_upstream: "The source answered with an error or an incomplete response. The problem is on its side; try again in a few minutes.",
+    err_not_found: "The source has no data for these filters. Check years, months and states.",
+    err_invalid: "Some filter is not valid for this source. Check the parameters.",
+    err_limit: "The request exceeded the server volume or time limit. Narrow it down (fewer years or states).",
+    err_no_files: "The download finished without any file.",
+    err_internal: "Guaraci itself failed. The failure was recorded for fixing.",
+    err_ref: "record {n}",
     btn_submit: "Start download",
     btn_change_source: "← Change source",
     btn_cancel: "Cancel",
@@ -447,6 +469,25 @@ async function readJson(response) {
   } catch (error) {
     return {};
   }
+}
+
+// Lado da falha por categoria (ver guaraci/services/error_kinds.py).
+const ERROR_SIDE = {
+  unreachable: "source", upstream: "source", not_found: "user", invalid: "user",
+  limit: "user", no_files: "source", internal: "guaraci"
+};
+
+// Texto da falha para a pessoa: lado, explicação traduzida e o detalhe técnico.
+function failureText(category, technical, errorId) {
+  if (!category || !Object.prototype.hasOwnProperty.call(ERROR_SIDE, category)) {
+    return technical ? String(technical) : "";
+  }
+  const parts = [t("err_side_" + ERROR_SIDE[category]) + ": " + t("err_" + category)];
+  const extra = [];
+  if (technical) extra.push(String(technical));
+  if (errorId) extra.push(tf("err_ref", { n: errorId }));
+  if (extra.length) parts.push("(" + extra.join(" · ") + ")");
+  return parts.join(" ");
 }
 
 function detailOf(raw, fallback) {
@@ -1209,7 +1250,8 @@ async function estimateVolume() {
     });
     const raw = await readJson(response);
     if (!response.ok) {
-      box.textContent = tf("estimate_fail", { err: detailOf(raw, response.status) });
+      const friendly = raw && raw.category ? failureText(raw.category, raw.technical, raw.error_id) : "";
+      box.textContent = tf("estimate_fail", { err: friendly || detailOf(raw, response.status) });
       return;
     }
     const size = Number(raw.total_size_bytes || 0);
@@ -1393,7 +1435,7 @@ function renderDrawer(job) {
   const errorBox = document.getElementById("d-error");
   if (job.error) {
     errorBox.hidden = false;
-    errorBox.textContent = job.error;
+    errorBox.textContent = job.error_category ? failureText(job.error_category, job.error) : job.error;
   } else {
     errorBox.hidden = true;
   }

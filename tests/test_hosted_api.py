@@ -139,6 +139,7 @@ def test_security_headers(hosted) -> None:
     response = TestClient(hosted.module.app).get("/")
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert response.headers["x-content-type-options"] == "nosniff"
+    assert TestClient(hosted.module.app).get("/static/app.js").headers["cache-control"] == "no-cache"
     assert response.headers["x-frame-options"] == "DENY"
 
 

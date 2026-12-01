@@ -13,12 +13,13 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional
+from typing import Callable, Dict, List, Mapping, Optional
 from uuid import uuid4
 
 from guaraci.core.results import JobResult
 from guaraci.core.security import ensure_allowed_output_dir
 from guaraci.services.downloads import DownloadService
+from guaraci.services.error_kinds import ErrorInfo, classify
 from guaraci.services.job_policy import JobLimitError, JobLimitExceeded, JobPolicy
 from guaraci.utils.atomic_io import replace_with_retry
 
@@ -46,6 +47,8 @@ class DownloadJob:
     result: Optional[JobResult] = None
     error: Optional[str] = None
     error_retryable: bool = True
+    # Lado da falha (ver services/error_kinds.py): a interface traduz o código.
+    error_category: Optional[str] = None
     cancel_requested: bool = False
     attempt: int = 1
     retry_of: Optional[str] = None
@@ -75,6 +78,7 @@ class DownloadJob:
             "result": self.result.to_dict() if self.result else None,
             "error": self.error,
             "error_retryable": self.error_retryable,
+            "error_category": self.error_category,
             "cancel_requested": self.cancel_requested,
             "attempt": self.attempt,
             "retry_of": self.retry_of,
@@ -129,6 +133,9 @@ class DownloadJobService:
             int(default_source_concurrency or max_workers),
         )
         self._source_semaphores: Dict[str, threading.Semaphore] = {}
+        # Chamado fora da trava a cada coleta que falha, com a exceção original
+        # (o modo hospedado grava categoria e traceback no banco).
+        self.error_hook: Optional[Callable[[DownloadJob, BaseException, ErrorInfo], None]] = None
 
         if self._storage_path is not None:
             self._storage_path.parent.mkdir(parents=True, exist_ok=True)
@@ -603,6 +610,15 @@ class DownloadJobService:
             time.sleep(0.01)
         raise TimeoutError(f"Timed out waiting for job {job_id}")
 
+    def _notify_error(self, job: DownloadJob, exc: BaseException, info: ErrorInfo) -> None:
+        hook = self.error_hook
+        if hook is None:
+            return
+        try:
+            hook(job, exc, info)
+        except Exception:  # noqa: BLE001 - registrar a falha nunca derruba a fila
+            pass
+
     def _run_job(self, job_id: str) -> None:
         with self._lock:
             job = self._jobs[job_id]
@@ -696,6 +712,7 @@ class DownloadJobService:
                     job.progress = 100.0
                     job.error = str(exc)
                     job.error_retryable = False
+                    job.error_category = "limit"
                     self._append_event_locked(
                         job, level="error", message=f"Job stopped: {exc}", event="limit_exceeded"
                     )
@@ -719,6 +736,8 @@ class DownloadJobService:
                     self._persist_jobs_locked()
                 return
             except Exception as exc:
+                info = classify(exc)
+                failed_now = False
                 with self._lock:
                     job = self._jobs[job_id]
                     if job.cancel_requested:
@@ -734,19 +753,23 @@ class DownloadJobService:
                         job.finished_at = self._utcnow()
                         job.progress = 100.0
                         job.error = str(exc)
+                        job.error_category = info.category
                         if hasattr(exc, "retryable"):
                             job.error_retryable = bool(getattr(exc, "retryable", True))
                         else:
-                            job.error_retryable = True
+                            job.error_retryable = info.retryable
                         self._append_event_locked(
                             job,
                             level="error",
-                            message=f"Job failed: {exc}",
+                            message=f"Job failed [{info.category}]: {exc}",
                             event="failed",
                         )
+                        failed_now = True
                     job.elapsed_seconds = max(0.0, time.monotonic() - started_monotonic)
                     job.eta_seconds = None
                     self._persist_jobs_locked()
+                if failed_now:
+                    self._notify_error(job, exc, info)
                 return
 
             with self._lock:
@@ -771,6 +794,7 @@ class DownloadJobService:
                             "Download finished with no successful files. "
                             f"Failed files: {result.failed_count}."
                         )
+                        job.error_category = "no_files"
                         self._append_event_locked(
                             job,
                             level="error",
@@ -780,6 +804,7 @@ class DownloadJobService:
                     else:
                         job.status = "completed"
                         job.error = None
+                        job.error_category = None
                         # Os avisos da coleta (truncamento no limite de páginas,
                         # recorte sem registros) viram eventos do job: antes
                         # ficavam só no manifesto em disco e a interface exibia
@@ -989,6 +1014,7 @@ class DownloadJobService:
         job.result = None
         job.error = message
         job.error_retryable = True
+        job.error_category = None
         job.eta_seconds = None
 
     def _get_source_semaphore(self, source: str) -> threading.Semaphore:
@@ -1087,6 +1113,7 @@ class DownloadJobService:
             result=job.result,
             error=job.error,
             error_retryable=job.error_retryable,
+            error_category=job.error_category,
             cancel_requested=job.cancel_requested,
             attempt=job.attempt,
             retry_of=job.retry_of,
@@ -1176,6 +1203,7 @@ class DownloadJobService:
                 job.progress = 100.0
                 job.finished_at = job.finished_at or self._utcnow()
                 job.error = job.error or "Job interrupted by process restart."
+                job.error_category = job.error_category or "internal"
                 job.eta_seconds = None
                 self._append_event_locked(
                     job,
@@ -1229,6 +1257,7 @@ class DownloadJobService:
             result=result,
             error=error,
             error_retryable=bool(payload.get("error_retryable", True)),
+            error_category=self._optional_str(payload.get("error_category")),
             cancel_requested=bool(payload.get("cancel_requested", False)),
             attempt=self._to_int(payload.get("attempt"), default=1),
             retry_of=retry_of,

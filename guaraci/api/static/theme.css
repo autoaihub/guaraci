@@ -713,6 +713,11 @@ tbody tr.is-pending { background: rgba(247, 164, 29, .08); box-shadow: inset 3px
 .timeline .tl-what { color: var(--ink); font-weight: 600; }
 .timeline .tl-meta { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
 .adm-empty { padding: 26px; text-align: center; color: var(--muted); }
+.adm-trace {
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
 
 @media (max-width: 1080px) {
   .user-box .user-name, .user-box .user-meta, .user-box .quota { display: none; }

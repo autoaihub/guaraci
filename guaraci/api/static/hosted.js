@@ -65,6 +65,17 @@ Object.assign(I18N.pt, {
   adm_tab_users: "Usuários",
   adm_tab_jobs: "Coletas",
   adm_tab_events: "Eventos",
+  adm_tab_errors: "Falhas",
+  adm_k_errors: "Falhas registradas",
+  adm_err_filter: "Categoria",
+  adm_err_summary: "Falhas por categoria e fonte",
+  adm_err_all: "Todas",
+  adm_th_category: "Categoria",
+  adm_th_origin: "Origem",
+  adm_th_message: "Mensagem",
+  adm_th_last_at: "Última",
+  adm_err_trace: "Traceback",
+  adm_err_pick: "Clique numa falha para ver o traceback.",
   adm_period: "Período",
   adm_days: "{n} dias",
   adm_load_fail: "Não foi possível carregar os dados.",
@@ -218,6 +229,17 @@ Object.assign(I18N.en, {
   adm_tab_users: "Users",
   adm_tab_jobs: "Downloads",
   adm_tab_events: "Events",
+  adm_tab_errors: "Failures",
+  adm_k_errors: "Recorded failures",
+  adm_err_filter: "Category",
+  adm_err_summary: "Failures by category and source",
+  adm_err_all: "All",
+  adm_th_category: "Category",
+  adm_th_origin: "Origin",
+  adm_th_message: "Message",
+  adm_th_last_at: "Last",
+  adm_err_trace: "Traceback",
+  adm_err_pick: "Click a failure to see the traceback.",
   adm_period: "Period",
   adm_days: "{n} days",
   adm_load_fail: "Could not load the data.",
@@ -315,7 +337,8 @@ Object.assign(I18N.en, {
 
 /* ═══ estado e helpers ═══ */
 let me = null;
-const adminState = { tab: "overview", days: 30, userStatus: "pending", userId: null, eventKind: "", seq: 0 };
+const adminState = { tab: "overview", days: 30, userStatus: "pending", userId: null, eventKind: "", errorCategory: "", errorId: null, seq: 0 };
+const ERROR_CATEGORIES = ["unreachable", "upstream", "not_found", "invalid", "limit", "no_files", "internal"];
 const EVENT_KINDS = [
   "page_view", "signup", "login_ok", "login_fail", "lockout", "logout",
   "job_create", "job_rejected", "job_cancel", "job_retry", "download", "admin_action"
@@ -810,7 +833,7 @@ function renderAdmin() {
   });
   adminState.seq += 1;
   setAdminBody(h("div", { class: "adm-empty", text: t("loading") }));
-  const run = { overview: adminOverview, users: adminUsers, jobs: adminJobs, events: adminEvents }[adminState.tab];
+  const run = { overview: adminOverview, users: adminUsers, jobs: adminJobs, events: adminEvents, errors: adminErrors }[adminState.tab];
   if (run) run(adminState.seq);
 }
 
@@ -876,6 +899,7 @@ async function adminOverview(seq) {
     tile(t("adm_k_jobs"), stats.jobs),
     tile(t("adm_k_jobs_rejected"), stats.jobs_rejected),
     tile(t("adm_k_downloads"), stats.downloads),
+    tile(t("adm_k_errors"), stats.errors),
     tile(t("adm_k_queued"), queue.queued),
     tile(t("adm_k_running"), queue.running)
   );
@@ -1165,6 +1189,78 @@ async function adminJobs(seq) {
 }
 
 /* --- eventos --- */
+/* --- falhas --- */
+async function adminErrors(seq) {
+  const category = adminState.errorCategory;
+  const query = "?days=" + adminState.days + "&limit=300" + (category ? "&category=" + encodeURIComponent(category) : "");
+  const data = await adminGet("/admin/errors" + query);
+  if (stale(seq)) return;
+  if (!data) {
+    setAdminBody(h("div", { class: "adm-empty", text: t("adm_load_fail") }));
+    return;
+  }
+  const items = Array.isArray(data.items) ? data.items : [];
+  const summary = Array.isArray(data.summary) ? data.summary : [];
+  const select = h("select", {
+    "aria-label": t("adm_err_filter"),
+    on: { change: (event) => { adminState.errorCategory = event.target.value; adminState.errorId = null; renderAdmin(); } }
+  }, [h("option", { value: "", selected: !category, text: t("adm_err_all") })].concat(
+    ERROR_CATEGORIES.map((key) => h("option", { value: key, selected: key === category, text: key }))
+  ));
+  const days = h("select", {
+    "aria-label": t("adm_period"),
+    on: { change: (event) => { adminState.days = Number(event.target.value); renderAdmin(); } }
+  }, [7, 30, 90, 365].map((n) => h("option", {
+    value: String(n), selected: n === adminState.days, text: tf("adm_days", { n: n })
+  })));
+  const toolbar = h("div", { class: "adm-toolbar" },
+    h("span", { text: t("adm_period") + ":" }), days,
+    h("span", { text: t("adm_err_filter") + ":" }), select
+  );
+
+  const sumRows = summary.length === 0 ? [emptyRow(4, "adm_no_rows")] : summary.map((row) => h("tr", null,
+    h("td", { class: "c-id", text: String(row.category) }),
+    h("td", { class: "c-id", text: row.source || "--" }),
+    h("td", { class: "c-num", text: fmtInt(row.n) }),
+    h("td", { class: "c-when", text: fmtDate(row.last_at) })
+  ));
+
+  const trace = h("pre", { class: "adm-trace", text: t("adm_err_pick") });
+  const showTrace = (item) => {
+    adminState.errorId = item.id;
+    const head = ["#" + item.id, item.category, item.origin, item.source, item.job_id, item.email, item.path]
+      .filter(Boolean).join(" · ");
+    const params = item.params ? "\nparams: " + JSON.stringify(item.params) : "";
+    trace.textContent = head + params + "\n\n" + (item.traceback || item.message || "");
+    document.querySelectorAll("#admin-body tbody tr[data-error-id]").forEach((tr) => {
+      if (Number(tr.dataset.errorId) === item.id) tr.setAttribute("aria-selected", "true");
+      else tr.removeAttribute("aria-selected");
+    });
+  };
+  const rows = items.length === 0 ? [emptyRow(6, "adm_no_rows")] : items.map((item) => h("tr", {
+    "data-error-id": String(item.id),
+    on: { click: () => showTrace(item) }
+  },
+    h("td", { class: "c-when", text: fmtDate(item.at) }),
+    h("td", { class: "c-id", text: String(item.category) }),
+    h("td", { class: "c-id", text: String(item.origin) }),
+    h("td", { class: "c-id", text: item.source || item.path || "--" }),
+    h("td", { text: item.email || "--" }),
+    h("td", { text: String(item.message || item.exc_type || "--").slice(0, 160) })
+  ));
+  setAdminBody(
+    toolbar,
+    h("div", { class: "adm-h", text: t("adm_err_summary") }),
+    tableOf(["adm_th_category", "adm_th_source", h("th", { scope: "col", class: "c-num", text: t("adm_th_n") }), "adm_th_last_at"], sumRows),
+    h("div", { class: "adm-h", text: t("adm_tab_errors") }),
+    tableOf(["adm_th_when", "adm_th_category", "adm_th_origin", "adm_th_what", "adm_th_user", "adm_th_message"], rows, { clickable: items.length > 0 }),
+    h("div", { class: "adm-h", text: t("adm_err_trace") }),
+    trace
+  );
+  const selected = items.find((item) => item.id === adminState.errorId);
+  if (selected) showTrace(selected);
+}
+
 async function adminEvents(seq) {
   const kind = adminState.eventKind;
   const events = await adminGet("/admin/events?limit=200" + (kind ? "&kind=" + encodeURIComponent(kind) : ""));

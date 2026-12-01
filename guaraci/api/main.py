@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,7 @@ from guaraci import __version__
 from guaraci.core.config import config
 from guaraci.hosted.settings import HostedSettings
 from guaraci.services import DownloadJobService, DownloadService
+from guaraci.services.error_kinds import classify
 from guaraci.services.job_policy import JobLimitError
 
 # GUARACI_MODE=hosted liga login, fila multiusuário e rastreamento. Sem a
@@ -154,6 +155,7 @@ class JobStatusResponse(BaseModel):
     finished_at: Optional[str] = None
     result: Optional[Dict[str, object]] = None
     error: Optional[str] = None
+    error_category: Optional[str] = None
     cancel_requested: bool = False
     attempt: int = 1
     retry_of: Optional[str] = None
@@ -302,6 +304,46 @@ def get_source_schema(source: str) -> SourceSchemaResponse:
     return SourceSchemaResponse(**schema)
 
 
+# Código HTTP por lado da falha: 504/502 apontam a fonte, 500 aponta o Guaraci.
+_FAILURE_STATUS = {
+    "unreachable": 504,
+    "upstream": 502,
+    "not_found": 404,
+    "invalid": 400,
+    "limit": 413,
+}
+_FAILURE_DETAIL = {
+    "unreachable": "The source did not answer the connection (down, or network blocked).",
+    "upstream": "The source answered with an error or an incomplete response.",
+    "not_found": "The source has no data for these filters.",
+    "invalid": "Some filter is not valid for this source.",
+    "limit": "The request exceeds the server limits.",
+    "internal": "Internal Guaraci failure.",
+}
+
+
+def _failure_response(
+    request: Request, exc: BaseException, *, origin: str, source: str, params: Dict[str, Any]
+) -> JSONResponse:
+    """Classifica a falha, grava no banco (hospedado) e responde com o lado dela."""
+    info = classify(exc)
+    error_id = None
+    if runtime is not None:
+        error_id = runtime.record_error(
+            origin=origin, exc=exc, info=info, request=request, source=source, params=params
+        )
+    technical = runtime.redact(info.technical) if runtime is not None else info.technical
+    return JSONResponse(
+        {
+            "detail": _FAILURE_DETAIL.get(info.category, _FAILURE_DETAIL["internal"]),
+            "category": info.category,
+            "technical": technical,
+            "error_id": error_id,
+        },
+        status_code=_FAILURE_STATUS.get(info.category, 500),
+    )
+
+
 @app.post("/sources/{source}/discovery", response_model=SourceDiscoveryResponse)
 def discover_source(
     source: str, payload: SourceDiscoveryRequest, request: Request
@@ -317,6 +359,14 @@ def discover_source(
             status_code=500,
             detail="Source discovery unavailable: missing optional dependency on the server.",
         ) from exc
+    except Exception as exc:  # noqa: BLE001 - a falha vira resposta com o lado dela
+        return _failure_response(
+            request,
+            exc,
+            origin="discovery",
+            source=source.strip().lower()[:80],
+            params=payload.params,
+        )
     # Os adapters de arquivo do portal devolvem ``dataset``/``resources`` e só
     # informam tamanho com ``fetch_sizes``; sem esta normalização a resposta
     # quebrava a validação e o botão "Estimar volume" recebia 500.

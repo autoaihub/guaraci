@@ -80,6 +80,25 @@ _MIGRATIONS: Sequence[str] = (
         created_at REAL NOT NULL
     );
     """,
+    # 3: falhas de coleta, estimativa e rota, com traceback, para corrigir em casa
+    """
+    CREATE TABLE errors (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at TEXT NOT NULL,
+        origin TEXT NOT NULL,
+        category TEXT NOT NULL,
+        source TEXT,
+        job_id TEXT,
+        user_id INTEGER,
+        path TEXT,
+        exc_type TEXT,
+        message TEXT,
+        traceback TEXT,
+        params TEXT
+    );
+    CREATE INDEX idx_errors_at ON errors(at);
+    CREATE INDEX idx_errors_category ON errors(category, at);
+    """,
 )
 
 

@@ -139,3 +139,54 @@ def set_password(email: str, password: str) -> None:
     except AccountError as exc:
         raise click.ClickException(str(exc)) from exc
     console.print(f"Senha trocada: {user.email}")
+
+
+@admin.command("errors")
+@click.option("--days", default=30, show_default=True, help="Janela em dias.")
+@click.option("--category", default=None, help="Filtra por categoria (unreachable, upstream...).")
+@click.option("--source", default=None, help="Filtra por fonte.")
+@click.option("--limit", default=5000, show_default=True)
+@click.option(
+    "--json",
+    "json_path",
+    default=None,
+    help="Grava as falhas (com traceback) em JSON neste caminho; '-' escreve na saída.",
+)
+def errors(days: int, category: Optional[str], source: Optional[str], limit: int, json_path: Optional[str]) -> None:
+    """Falhas registradas (coletas, estimativas e rotas), para a bateria de correções."""
+    import json
+    import sys
+
+    from guaraci.hosted.db import Database
+    from guaraci.hosted.settings import HostedSettings
+    from guaraci.hosted.tracking import Tracker
+
+    db = Database(HostedSettings.from_env().db_path)
+    try:
+        tracker = Tracker(db)
+        items = tracker.errors(days=days, category=category, source=source, limit=limit)
+        summary = tracker.error_summary(days=days)
+    finally:
+        db.close()
+    if json_path:
+        payload = json.dumps(
+            {"days": days, "summary": summary, "items": items}, ensure_ascii=False, indent=1, default=str
+        )
+        if json_path == "-":
+            sys.stdout.write(payload + "\n")
+        else:
+            with open(json_path, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+            console.print(f"{len(items)} falhas gravadas em {json_path}")
+        return
+    table = Table("id", "quando", "categoria", "origem", "fonte", "mensagem")
+    for item in items:
+        table.add_row(
+            str(item["id"]),
+            str(item["at"])[:16],
+            str(item["category"]),
+            str(item["origin"]),
+            str(item.get("source") or item.get("path") or ""),
+            str(item.get("message") or "")[:90],
+        )
+    console.print(table)

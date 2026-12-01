@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import re
 import threading
-from html import escape
 import time
+import traceback
+from html import escape
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, urlencode
@@ -34,7 +35,8 @@ from guaraci.hosted.google import GoogleAuth, GoogleError
 from guaraci.hosted.ratelimit import RateLimiter
 from guaraci.hosted.settings import HostedSettings
 from guaraci.hosted.tracking import Tracker, clean_view
-from guaraci.services.jobs import DownloadJobService
+from guaraci.services.error_kinds import CATEGORIES, ErrorInfo, classify
+from guaraci.services.jobs import DownloadJob, DownloadJobService
 
 ZIP_NAME = "__todos__.zip"
 DOWNLOAD_LINK_SECONDS = 6 * 3600
@@ -166,6 +168,65 @@ class HostedRuntime:
             )
         except Exception as exc:  # noqa: BLE001 - registro nunca derruba a requisição
             logger.warning(f"Falha ao registrar evento {kind}: {exc}")
+
+    def record_error(
+        self,
+        *,
+        origin: str,
+        exc: BaseException,
+        info: Optional[ErrorInfo] = None,
+        request: Optional[Request] = None,
+        job: Optional[DownloadJob] = None,
+        source: Optional[str] = None,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Optional[int]:
+        """Grava a falha com traceback no banco; devolve o número do registro.
+
+        O registro fica só com a administração (o traceback tem caminhos do
+        servidor) e alimenta a bateria de correções baixada para casa.
+        """
+        if info is None:
+            info = classify(exc)
+        user_id: Optional[int] = None
+        path: Optional[str] = None
+        if request is not None:
+            session = self.session_of(request)
+            user_id = session.user.id if session else None
+            path = request.url.path
+        job_id = None
+        if job is not None:
+            job_id = job.job_id
+            source = source or job.source
+            params = params if params is not None else dict(job.params or {})
+            if user_id is None and job.owner_id:
+                try:
+                    user_id = int(job.owner_id)
+                except ValueError:
+                    pass
+        trace = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        try:
+            error_id = self.tracker.record_error(
+                origin=origin,
+                category=info.category,
+                exc_type=type(exc).__name__,
+                message=str(exc),
+                traceback=trace,
+                source=source,
+                job_id=job_id,
+                user_id=user_id,
+                path=path,
+                params=params,
+            )
+        except Exception as db_exc:  # noqa: BLE001 - registro nunca derruba a requisição
+            logger.warning(f"Falha ao registrar erro de {origin}: {db_exc}")
+            return None
+        logger.warning(
+            f"Falha #{error_id} [{info.category}] {origin} {source or path or ''}: {info.technical}"
+        )
+        return error_id
+
+    def _job_error(self, job: DownloadJob, exc: BaseException, info: ErrorInfo) -> None:
+        self.record_error(origin="job", exc=exc, info=info, job=job)
 
     def redact(self, value: Any) -> Any:
         """Tira os caminhos do servidor de respostas que vão ao usuário."""
@@ -315,7 +376,25 @@ class HostedRuntime:
                 if wait:
                     return self._too_many(wait)
 
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # noqa: BLE001 - toda falha inesperada fica registrada
+            error_id = self.record_error(origin="route", exc=exc, request=request)
+            suffix = f" (registro {error_id})" if error_id else ""
+            return self._headers(
+                JSONResponse(
+                    {
+                        "detail": f"Falha interna do Guaraci, registrada para correção{suffix}.",
+                        "category": "internal",
+                        "error_id": error_id,
+                    },
+                    status_code=500,
+                )
+            )
+        if path.startswith("/static/"):
+            # Revalida a cada carga (ETag responde 304): depois de um deploy o
+            # navegador não mistura app.js velho com hosted.js novo.
+            response.headers.setdefault("Cache-Control", "no-cache")
         if request.method == "GET" and path in {"/", "/ui"} and response.status_code == 200:
             # Visita à página, com ou sem login: conta também quem só olhou.
             self.track(request, "visit")
@@ -644,6 +723,20 @@ class HostedRuntime:
             }
             return stats
 
+        @router.get("/admin/errors")
+        def admin_errors(
+            days: int = Query(30, ge=1, le=366),
+            category: Optional[str] = Query(default=None, max_length=20),
+            source: Optional[str] = Query(default=None, max_length=80),
+            limit: int = Query(200, ge=1, le=5000),
+        ) -> Dict[str, Any]:
+            if category and category not in CATEGORIES:
+                raise HTTPException(400, f"Categoria desconhecida: {category}")
+            return {
+                "summary": rt.tracker.error_summary(days=days),
+                "items": rt.tracker.errors(days=days, category=category, source=source, limit=limit),
+            }
+
         @router.get("/admin/journey")
         def admin_journey(
             user_id: Optional[int] = None,
@@ -724,6 +817,7 @@ class HostedRuntime:
 
 def install(app: FastAPI, job_service: DownloadJobService, settings: HostedSettings) -> HostedRuntime:
     runtime = HostedRuntime(settings, job_service)
+    job_service.error_hook = runtime._job_error
     app.middleware("http")(runtime.middleware)
     app.include_router(runtime.router())
     if runtime.accounts.count_admins() == 0:

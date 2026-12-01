@@ -41,6 +41,13 @@ quem não quer instalar nada. Sem a variável, a API segue local e sem login.
   visitantes, usuários ativos, IPs distintos, logins por conta, fontes e telas mais usadas e
   a jornada de cada pessoa. O IP é reduzido à rede após 30 dias e o registro some após 365,
   como descreve `/privacidade`.
+- **Falhas com o lado de quem falhou.** Coletas e estimativas que falham dizem à pessoa se
+  o problema foi da fonte (sem resposta ou respondendo com erro), do recorte pedido ou do
+  próprio Guaraci, com o detalhe técnico ao lado; a estimativa deixou de devolver 500 cru.
+  Cada falha, inclusive erro inesperado de rota, fica gravada no banco com traceback,
+  parâmetros e usuário, aparece na aba "Falhas" do painel e sai em JSON por
+  `guaraci admin errors --json` (ou `deploy/hospedado/baixar-falhas.sh`, que traz do
+  servidor) para virar teste de correção.
 - **Implantação sem Docker nem sudo** em `deploy/hospedado/` (instalação, arquivo de
   ambiente, unidade de usuário do systemd), com o guia em `docs/hospedado.md`.
 

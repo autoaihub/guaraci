@@ -174,6 +174,7 @@ class Tracker:
             "downloads": scalar(
                 "SELECT COUNT(*) FROM events WHERE kind = 'download' AND at >= ?", (since,)
             ),
+            "errors": scalar("SELECT COUNT(*) FROM errors WHERE at >= ?", (since,)),
             "per_day": [dict(row) for row in per_day],
             "top_sources": [dict(row) for row in top_sources],
             "top_views": [dict(row) for row in top_views],
@@ -228,12 +229,88 @@ class Tracker:
             )
         return [dict(row) for row in rows]
 
+    # -- falhas ---------------------------------------------------------------
+    def record_error(
+        self,
+        *,
+        origin: str,
+        category: str,
+        exc_type: Optional[str],
+        message: Optional[str],
+        traceback: Optional[str],
+        source: Optional[str] = None,
+        job_id: Optional[str] = None,
+        user_id: Optional[int] = None,
+        path: Optional[str] = None,
+        params: Optional[Dict[str, object]] = None,
+    ) -> int:
+        cursor = self.db.execute(
+            """INSERT INTO errors (at, origin, category, source, job_id, user_id, path,
+                   exc_type, message, traceback, params)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                _now().isoformat(),
+                origin[:40],
+                category[:40],
+                (source or "")[:80] or None,
+                job_id,
+                user_id,
+                (path or "")[:300] or None,
+                (exc_type or "")[:200] or None,
+                (message or "")[:2000] or None,
+                (traceback or "")[-20000:] or None,
+                json.dumps(params, ensure_ascii=False, default=str)[:4000] if params else None,
+            ),
+        )
+        return int(cursor.lastrowid)
+
+    def errors(
+        self,
+        *,
+        days: int = 30,
+        category: Optional[str] = None,
+        source: Optional[str] = None,
+        limit: int = 200,
+    ) -> List[Dict[str, object]]:
+        since = (_now() - timedelta(days=days)).isoformat()
+        sql = """SELECT e.*, u.email FROM errors e LEFT JOIN users u ON u.id = e.user_id
+                 WHERE e.at >= ?"""
+        params: List[object] = [since]
+        if category:
+            sql += " AND e.category = ?"
+            params.append(category)
+        if source:
+            sql += " AND e.source = ?"
+            params.append(source)
+        sql += " ORDER BY e.at DESC LIMIT ?"
+        params.append(limit)
+        items = []
+        for row in self.db.all(sql, params):
+            item = dict(row)
+            if item.get("params"):
+                try:
+                    item["params"] = json.loads(item["params"])
+                except ValueError:
+                    pass
+            items.append(item)
+        return items
+
+    def error_summary(self, *, days: int = 30) -> List[Dict[str, object]]:
+        since = (_now() - timedelta(days=days)).isoformat()
+        rows = self.db.all(
+            """SELECT category, source, COUNT(*) AS n, MAX(at) AS last_at FROM errors
+               WHERE at >= ? GROUP BY category, source ORDER BY n DESC LIMIT 30""",
+            (since,),
+        )
+        return [dict(row) for row in rows]
+
     # -- retenção -------------------------------------------------------------
     def apply_retention(self, *, ip_days: int, event_days: int) -> Dict[str, int]:
         now = _now()
         ip_cutoff = (now - timedelta(days=ip_days)).isoformat()
         event_cutoff = (now - timedelta(days=event_days)).isoformat()
         deleted = self.db.execute("DELETE FROM events WHERE at < ?", (event_cutoff,)).rowcount
+        self.db.execute("DELETE FROM errors WHERE at < ?", (event_cutoff,))
         rows = self.db.all(
             """SELECT id, ip, user_agent FROM events
                WHERE at < ? AND ((ip IS NOT NULL AND ip NOT LIKE '%/%') OR

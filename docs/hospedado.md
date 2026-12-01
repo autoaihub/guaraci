@@ -35,6 +35,28 @@ Ficam registrados visitas à página (inclusive de quem não entrou), cadastro, 
 
 Como IP é dado pessoal, o registro segue a política de `/privacidade`: depois de 30 dias o IP é reduzido à rede (/24 no IPv4, /48 no IPv6) e o navegador vira só a família; depois de 365 dias o evento é apagado. A exclusão de uma conta desliga dela os eventos que restarem. A faxina roda a cada 15 minutos dentro do próprio serviço.
 
+### Falhas
+
+Toda falha de coleta, de estimativa ou de rota é classificada pelo lado em que aconteceu (`guaraci/services/error_kinds.py`) e gravada na tabela `errors` do banco, com o traceback, os parâmetros pedidos, a fonte, a coleta e o usuário. A pessoa vê só o lado e uma explicação traduzida, com o detalhe técnico curto e o número do registro; o traceback fica com a administração.
+
+| Categoria | Lado | Exemplo |
+|---|---|---|
+| `unreachable` | fonte ou rede | conexão sem resposta (FTP bloqueado na saída, servidor fora do ar) |
+| `upstream` | fonte | resposta com erro, incompleta ou quebrada |
+| `not_found` | recorte | arquivo ou período que a fonte não tem |
+| `invalid` | recorte | filtro que não vale para a fonte |
+| `limit` | recorte | passou do teto de volume ou de tempo do servidor |
+| `no_files` | fonte | coleta terminou sem nenhum arquivo |
+| `internal` | Guaraci | defeito do próprio código |
+
+A aba "Falhas" do painel mostra o resumo por categoria e fonte e, ao clicar, o traceback. Para trazer o registro para casa e transformar em teste:
+
+```bash
+GUARACI_SSH=sabia@<servidor> GUARACI_SSH_PORT=<porta> bash deploy/hospedado/baixar-falhas.sh 30
+```
+
+O arquivo vai para `data/falhas/`, fora do git. As falhas seguem o mesmo prazo de 365 dias dos eventos.
+
 ## Implantação no VLXGUARACI
 
 A máquina é um Debian 13 com Python 3.13, sem Docker e sem sudo para a conta `sabia`. O serviço escuta HTTP na porta 8080 e o TLS termina no proxy reverso da UTFPR, que publica `guaraci.sabiadatalake.com.br`.
@@ -91,5 +113,6 @@ Pela interface, o administrador vê o painel, aprova ou recusa pedidos, bloqueia
 | `guaraci admin promote E` | Torna administrador |
 | `guaraci admin set-password E` | Troca a senha e encerra as sessões |
 | `guaraci admin backup ARQUIVO` | Copia o banco com o serviço no ar |
+| `guaraci admin errors [--days N] [--json ARQ]` | Lista ou exporta as falhas registradas, com traceback |
 
 O banco (`GUARACI_DB_PATH`) guarda contas, sessões e registros; o estado da fila fica ao lado dele, em `download_jobs.json`. São esses dois arquivos que entram no backup; as saídas das coletas são descartáveis.
