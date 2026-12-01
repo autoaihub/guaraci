@@ -405,6 +405,22 @@ body.drawer-open .drawer-scrim { opacity: 1; pointer-events: auto; }
 /* Fonte que repete outra base por outro caminho: aviso discreto, em texto. */
 .src-card .same-as { font-size: 11px; color: var(--muted); font-style: italic; }
 
+/* Base sem acesso à origem agora (porta fechada ou servidor fora do ar). */
+.src-card.is-unavailable { opacity: .62; }
+.src-card .unavailable {
+  justify-self: start; font-size: 10.5px; font-weight: 600; color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  border-radius: 6px; padding: 1px 7px;
+}
+.unavailable-box {
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  border-radius: var(--r-lg); padding: 12px 14px; font-size: 13px; color: var(--ink);
+}
+.unavailable-box strong { color: var(--warn); }
+.unavailable-box p { margin: 4px 0 0; line-height: 1.5; }
+
 .catalog-empty { text-align: center; color: var(--muted); padding: 40px 0; }
 
 .form-card {

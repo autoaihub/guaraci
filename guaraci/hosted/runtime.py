@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
+from guaraci.hosted.availability import SourceAvailability
 from guaraci.hosted.db import Database
 from guaraci.hosted.google import GoogleAuth, GoogleError
 from guaraci.hosted.ratelimit import RateLimiter
@@ -130,6 +131,8 @@ class HostedRuntime:
             )
         self._stop = threading.Event()
         self._janitor: Optional[threading.Thread] = None
+        self._prober: Optional[threading.Thread] = None
+        self.availability = SourceAvailability({})
         root = settings.output_root.resolve() if settings.output_root else None
         self._root_patterns: List[re.Pattern[str]] = []
         if root is not None:
@@ -312,6 +315,23 @@ class HostedRuntime:
 
         self._janitor = threading.Thread(target=loop, name="guaraci-janitor", daemon=True)
         self._janitor.start()
+
+    def start_origin_probe(self) -> None:
+        interval = self.settings.origin_probe_seconds
+        if self._prober is not None or interval <= 0 or not self.availability.hosts:
+            return
+
+        def loop() -> None:
+            while True:
+                try:
+                    self.availability.probe_once()
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(f"Teste das origens falhou: {exc}")
+                if self._stop.wait(interval):
+                    return
+
+        self._prober = threading.Thread(target=loop, name="guaraci-origens", daemon=True)
+        self._prober.start()
 
     def stop(self) -> None:
         self._stop.set()
@@ -727,6 +747,17 @@ class HostedRuntime:
             }
             return stats
 
+        @router.get("/admin/origins")
+        def admin_origins() -> Dict[str, Any]:
+            return {
+                "hosts": rt.availability.snapshot(),
+                "blocked_sources": sorted(
+                    source
+                    for source in rt.availability.source_hosts
+                    if rt.availability.for_source(source) is not None
+                ),
+            }
+
         @router.get("/admin/errors")
         def admin_errors(
             days: int = Query(30, ge=1, le=366),
@@ -819,8 +850,14 @@ class HostedRuntime:
         return f"/files/{job_id}?{query}"
 
 
-def install(app: FastAPI, job_service: DownloadJobService, settings: HostedSettings) -> HostedRuntime:
+def install(
+    app: FastAPI,
+    job_service: DownloadJobService,
+    settings: HostedSettings,
+    source_hosts: Optional[Dict[str, str]] = None,
+) -> HostedRuntime:
     runtime = HostedRuntime(settings, job_service)
+    runtime.availability = SourceAvailability(source_hosts or {})
     job_service.error_hook = runtime._job_error
     app.middleware("http")(runtime.middleware)
     app.include_router(runtime.router())
@@ -829,4 +866,5 @@ def install(app: FastAPI, job_service: DownloadJobService, settings: HostedSetti
             "Modo hospedado sem administrador. Crie um com: guaraci admin create --email ..."
         )
     runtime.start_janitor()
+    runtime.start_origin_probe()
     return runtime

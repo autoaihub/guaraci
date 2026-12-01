@@ -32,6 +32,12 @@ quem não quer instalar nada. Sem a variável, a API segue local e sem login.
 - **Entrada aberta.** Com `GUARACI_OPEN_SIGNUP=true`, quem cria conta (por senha ou pelo
   Google) entra na hora, sem esperar aprovação; o bloqueio continua pelo painel. O link
   "Fale conosco" aparece quando `GUARACI_CONTACT` está preenchido.
+- **Bases sem acesso à origem.** O servidor testa a porta 21 dos servidores FTP do catálogo
+  (DATASUS, DATASUS 2 e MTE) a cada `GUARACI_ORIGIN_PROBE_SECONDS` (600 por padrão). Base
+  cujo servidor não responde aparece no catálogo como indisponível, com o motivo (rede do
+  servidor do Guaraci, quando todos falham juntos, ou a própria fonte), e a estimativa, a
+  coleta e a nova tentativa são recusadas com 503 antes de ocupar a fila. Quando a porta volta
+  a responder, a base reabre sozinha. O painel mostra o estado em `/admin/origins`.
 - **Fila multiusuário.** Pasta de saída imposta pelo servidor por usuário e por coleta,
   rodízio das vagas entre usuários, cotas (ativas e por dia, com cota própria por usuário),
   teto de volume estimado antes de enfileirar e corte por volume e por tempo durante a

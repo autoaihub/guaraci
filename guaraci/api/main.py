@@ -60,6 +60,9 @@ class SourceResponse(BaseModel):
     themes: List[str] = Field(default_factory=list)
     supports_discovery: bool = False
     same_as: Optional[str] = None
+    # Preenchido no modo hospedado quando o servidor de origem não responde:
+    # reason (network_blocked | source_down), host, port, since.
+    unavailable: Optional[Dict[str, Any]] = None
 
 
 class ThemeResponse(BaseModel):
@@ -269,9 +272,21 @@ def list_sources(
             themes=list(item.themes),
             supports_discovery=download_service.supports_discovery(item.source),
             same_as=item.same_as,
+            unavailable=runtime.availability.for_source(item.source) if runtime is not None else None,
         )
         for item in items
     ]
+
+
+def _ensure_available(source: str) -> None:
+    """Recusa com 503 a base cujo servidor de origem o modo hospedado não alcança."""
+    if runtime is None:
+        return
+    info = runtime.availability.for_source(source)
+    if info is not None:
+        from guaraci.hosted.availability import unavailable_message
+
+        raise HTTPException(status_code=503, detail=unavailable_message(info))
 
 
 @app.get("/themes", response_model=List[ThemeResponse])
@@ -349,6 +364,7 @@ def discover_source(
     source: str, payload: SourceDiscoveryRequest, request: Request
 ) -> SourceDiscoveryResponse:
     _track(request, "discovery", source=source.strip().lower()[:80])
+    _ensure_available(source)
     try:
         discovery = download_service.discover(source, **payload.params)
     except ValueError as exc:
@@ -395,6 +411,7 @@ def download_sinisa(payload: SnisDownloadRequest) -> DownloadResponse:
 @app.post("/jobs", response_model=JobStatusResponse, status_code=202)
 def create_job(payload: JobCreateRequest, request: Request) -> JobStatusResponse:
     source = payload.source.strip().lower()[:80]
+    _ensure_available(source)
     try:
         job = job_service.create_job(
             source=payload.source,
@@ -440,6 +457,11 @@ def cancel_job(job_id: str, request: Request) -> JobStatusResponse:
 
 @app.post("/jobs/{job_id}/retry", response_model=JobStatusResponse, status_code=202)
 def retry_job(job_id: str, request: Request) -> JobStatusResponse:
+    if runtime is not None:
+        try:
+            _ensure_available(job_service.get_job(job_id=job_id, **_scope(request)).source)
+        except KeyError:
+            pass  # o 404 sai do retry_job abaixo
     try:
         job = job_service.retry_job(job_id=job_id, **_scope(request, with_quota=True))
     except KeyError as exc:
@@ -492,5 +514,15 @@ def open_job_output(job_id: str) -> OpenOutputResponse:
 
 if HOSTED:
     from guaraci.hosted.runtime import install
+    from guaraci.services.origins import ftp_host
 
-    runtime = install(app, job_service, hosted_settings)
+    runtime = install(
+        app,
+        job_service,
+        hosted_settings,
+        source_hosts={
+            item.source: host
+            for item in download_service.list_sources()
+            if (host := ftp_host(item.mode))
+        },
+    )

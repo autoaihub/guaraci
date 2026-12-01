@@ -27,6 +27,7 @@ _ENV_KEYS = (
     "GUARACI_RATE_AUTH_PER_MINUTE",
     "GUARACI_MIN_FREE_DISK_GB",
     "GUARACI_JANITOR_SECONDS",
+    "GUARACI_ORIGIN_PROBE_SECONDS",
 )
 
 
@@ -68,6 +69,7 @@ def hosted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         "GUARACI_RATE_AUTH_PER_MINUTE": "50",
         "GUARACI_MIN_FREE_DISK_GB": "0",
         "GUARACI_JANITOR_SECONDS": "3600",
+        "GUARACI_ORIGIN_PROBE_SECONDS": "0",
     }
     for key, value in env.items():
         monkeypatch.setenv(key, value)

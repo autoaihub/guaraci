@@ -57,6 +57,12 @@ GUARACI_SSH=sabia@<servidor> GUARACI_SSH_PORT=<porta> bash deploy/hospedado/baix
 
 O arquivo vai para `data/falhas/`, fora do git. As falhas seguem o mesmo prazo de 365 dias dos eventos.
 
+### Bases sem acesso à origem
+
+Vinte e nove bases do catálogo dependem de FTP: as do DATASUS (`ftp.datasus.gov.br`), o SIGTAP (`ftp2.datasus.gov.br`) e a RAIS e o CAGED (`ftp.mtps.gov.br`). O mapa de cada modo de fonte para o seu servidor fica em `guaraci/services/origins.py`. A cada `GUARACI_ORIGIN_PROBE_SECONDS` segundos (600 por padrão; 0 desliga), o servidor abre uma conexão na porta 21 de cada um deles. Base cujo servidor não respondeu no último teste aparece no catálogo com o selo "Indisponível agora" e o motivo, e as rotas de estimativa, de coleta e de nova tentativa devolvem 503 com a explicação. Quando todos os servidores FTP falham juntos, o motivo apontado é a rede do servidor do Guaraci; quando falha só um, é a fonte. Servidor ainda não testado conta como disponível, e a base reabre sozinha no primeiro teste que passar, sem reiniciar o serviço. `GET /admin/origins` mostra o estado de cada servidor e a lista das bases bloqueadas.
+
+O teste cobre só a porta de controle (21). Se ela abrir e as portas passivas de dados continuarem fechadas, a base reabre, mas a coleta falha por `unreachable` e aparece na aba "Falhas".
+
 ## Implantação no VLXGUARACI
 
 A máquina é um Debian 13 com Python 3.13, sem Docker e sem sudo para a conta `sabia`. O serviço escuta HTTP na porta 8080 e o TLS termina no proxy reverso da UTFPR, que publica `guaraci.sabiadatalake.com.br`.
@@ -90,7 +96,7 @@ Para atualizar: `git pull` e `bash deploy/hospedado/instalar.sh`, seguido de `sy
 
 ### O que depende da infraestrutura
 
-- **FTP de saída.** As bases do DATASUS (SIM, SINAN, SIH, SIA, CNES e outras) vêm de `ftp.datasus.gov.br`, e a saída na porta 21 está bloqueada no servidor. Enquanto não for liberada (porta 21 e as portas passivas), essas fontes falham; as que usam HTTPS funcionam.
+- **FTP de saída.** As bases do DATASUS (SIM, SINAN, SIH, SIA, CNES e outras) vêm de `ftp.datasus.gov.br`, e a saída na porta 21 está bloqueada no servidor. Enquanto não for liberada (porta 21 e as portas passivas), essas fontes aparecem como indisponíveis no catálogo (ver "Bases sem acesso à origem"); as que usam HTTPS funcionam.
 - **Memória e disco.** Com 4 GB de RAM e 46 GB de disco, o padrão de 2 coletas simultâneas e 2 GB por coleta é o teto prudente. Para coletas maiores, a máquina precisaria de pelo menos 8 GB de RAM e de um volume separado para `GUARACI_OUTPUT_ROOT`.
 
 ## Login com Google

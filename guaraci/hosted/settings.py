@@ -76,6 +76,9 @@ class HostedSettings:
     rate_discovery_per_hour: int = 30
     rate_jobs_per_hour: int = 30
     janitor_interval_seconds: int = 900
+    # Intervalo do teste da porta 21 dos servidores FTP do catálogo; 0 desliga.
+    # Base cujo servidor não responde aparece indisponível, com o motivo.
+    origin_probe_seconds: int = 600
     # Login com Google: ligado quando há cliente e segredo. A senha passa a
     # valer só para administrador (acesso de emergência).
     google_client_id: Optional[str] = None
@@ -133,6 +136,7 @@ class HostedSettings:
             rate_discovery_per_hour=_env_int("GUARACI_RATE_DISCOVERY_PER_HOUR", 30),
             rate_jobs_per_hour=_env_int("GUARACI_RATE_JOBS_PER_HOUR", 30),
             janitor_interval_seconds=_env_int("GUARACI_JANITOR_SECONDS", 900),
+            origin_probe_seconds=_env_int("GUARACI_ORIGIN_PROBE_SECONDS", 600),
             google_client_id=_env("GUARACI_GOOGLE_CLIENT_ID"),
             google_client_secret=_env("GUARACI_GOOGLE_CLIENT_SECRET"),
             open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),

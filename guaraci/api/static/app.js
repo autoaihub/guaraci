@@ -69,6 +69,9 @@ const I18N = {
     sources_hint: "Clique numa fonte para iniciar uma coleta com ela.",
     catalog_empty: "Nenhuma fonte encontrada com esse termo.",
     same_as: "Outro caminho para {name}",
+    unavailable_badge: "Indisponível agora",
+    unavailable_network: "O servidor do Guaraci ainda não alcança o FTP de {host} (porta {port}). A liberação já foi pedida, e a base volta sozinha quando a porta abrir.",
+    unavailable_source: "O servidor FTP {host} não está respondendo. O Guaraci testa de novo a cada poucos minutos, e a base volta sozinha.",
     fam_datasus: "DATASUS: FTP oficial",
     fam_opendatasus: "OpenDataSUS: catálogo aberto",
     fam_ibge: "IBGE",
@@ -197,6 +200,9 @@ const I18N = {
     sources_hint: "Click a source to start a download with it.",
     catalog_empty: "No source matches that term.",
     same_as: "Another path to {name}",
+    unavailable_badge: "Unavailable now",
+    unavailable_network: "The Guaraci server cannot reach the {host} FTP yet (port {port}). The port has been requested, and the source comes back on its own once it opens.",
+    unavailable_source: "The {host} FTP server is not responding. Guaraci checks again every few minutes, and the source comes back on its own.",
     fam_datasus: "DATASUS: official FTP",
     fam_opendatasus: "OpenDataSUS: open catalog",
     fam_ibge: "IBGE",
@@ -702,7 +708,7 @@ function renderCatalogInto(el, query, clickable) {
     grid.className = "catalog";
     items.forEach((item) => {
       const card = document.createElement("button");
-      card.className = "src-card";
+      card.className = "src-card" + (item.unavailable ? " is-unavailable" : "");
       card.type = "button";
       if (clickable && currentSource === item.source) card.setAttribute("aria-pressed", "true");
       const themeChips = (item.themes || [])
@@ -713,6 +719,7 @@ function renderCatalogInto(el, query, clickable) {
         "<strong>" + escapeHtml(item.title) + "</strong>" +
         "<p>" + escapeHtml(item.source) + "</p>" +
         sameAsNote(item) +
+        unavailableNote(item) +
         (themeChips ? "<span class='theme-chips'>" + themeChips + "</span>" : "");
       card.addEventListener("click", () => selectSource(item.source));
       grid.appendChild(card);
@@ -720,6 +727,26 @@ function renderCatalogInto(el, query, clickable) {
     group.appendChild(grid);
     el.appendChild(group);
   });
+}
+
+// Base cujo servidor de origem o modo hospedado não alcança agora. O motivo
+// vem de /sources e some sozinho quando o teste da porta volta a passar.
+function unavailableText(item) {
+  const info = item && item.unavailable;
+  if (!info) return "";
+  const key = info.reason === "network_blocked" ? "unavailable_network" : "unavailable_source";
+  return tf(key, { host: info.host || "", port: info.port || 21 });
+}
+
+function unavailableNote(item) {
+  if (!item.unavailable) return "";
+  return "<span class='unavailable' title='" + escapeHtml(unavailableText(item)) + "'>" +
+    escapeHtml(t("unavailable_badge")) + "</span>";
+}
+
+function isUnavailable(source) {
+  const info = sourcesBySource[source];
+  return Boolean(info && info.unavailable);
 }
 
 // Fonte que é a mesma base de outra, por outro caminho (API x FTP x arquivo).
@@ -765,6 +792,14 @@ async function selectSource(source) {
   renderSummary();
   document.getElementById("estimate-box").hidden = true;
   document.getElementById("btn-estimate").hidden = !info.supports_discovery;
+  const blocked = Boolean(info.unavailable);
+  const note = document.getElementById("unavailable-box");
+  note.hidden = !blocked;
+  note.innerHTML = blocked
+    ? "<strong>" + escapeHtml(t("unavailable_badge")) + "</strong><p>" + escapeHtml(unavailableText(info)) + "</p>"
+    : "";
+  document.getElementById("btn-estimate").disabled = blocked;
+  document.getElementById("btn-submit").disabled = blocked;
   document.getElementById("nc-step1").hidden = true;
   document.getElementById("nc-step2").hidden = false;
   document.getElementById("stp-1").className = "st is-done";
@@ -1540,7 +1575,7 @@ async function submitJob() {
   } catch (error) {
     toast(String(error), "fail");
   } finally {
-    btn.disabled = false;
+    btn.disabled = isUnavailable(currentSource);
   }
 }
 
