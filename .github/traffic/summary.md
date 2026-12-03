@@ -1,19 +1,19 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-02T00:02:03+00:00. 3602 clonagens (1631 únicas) em 66 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-03T05:15:52+00:00. 3708 clonagens (1680 únicas) em 66 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2277 | 954 | 96 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 931 | 329 | 22 | 2026-08-20 |
-| LuisVogelDS/IntraAct | 76 | 37 | 1 | 2026-08-21 |
+| autoaihub/guaraci | 2313 | 980 | 113 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1001 | 348 | 33 | 2026-08-20 |
+| LuisVogelDS/IntraAct | 76 | 38 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 1 | 2026-09-20 |
-| LuisVogelDS/retail-pulse | 36 | 33 | 4 | 2026-08-20 |
-| LuisVogelDS/LuisVogelDS | 33 | 33 | 2 | 2026-08-20 |
-| LuisVogelDS/churnlab | 29 | 29 | 2 | 2026-08-20 |
+| LuisVogelDS/retail-pulse | 36 | 33 | 3 | 2026-08-20 |
+| LuisVogelDS/LuisVogelDS | 33 | 33 | 1 | 2026-08-20 |
+| LuisVogelDS/churnlab | 29 | 29 | 1 | 2026-08-20 |
 | LuisVogelDS/loadbay | 29 | 29 | 2 | 2026-08-20 |
-| LuisVogelDS/vitrine | 26 | 26 | 1 | 2026-08-20 |
-| LuisVogelDS/MemoriaRam | 24 | 15 | 1 | 2026-08-21 |
+| LuisVogelDS/vitrine | 26 | 27 | 1 | 2026-08-20 |
+| LuisVogelDS/MemoriaRam | 24 | 16 | 1 | 2026-08-21 |
 | LuisVogelDS/Alquimia | 8 | 2 | 0 | 2026-08-21 |
 | LuisVogelDS/HarpyNest | 8 | 31 | 1 | 2026-09-19 |
 | cajuice/cajuzinho | 6 | 5 | 0 | 2026-09-22 |
@@ -43,7 +43,7 @@ Atualizado em 2026-12-02T00:02:03+00:00. 3602 clonagens (1631 únicas) em 66 rep
 | cajuice/acervo | 1 | 1 | 0 | 2026-09-30 |
 | cajuice/bus-tracker | 1 | 3 | 0 | 2026-09-27 |
 | cajuice/music-channels | 1 | 1 | 0 | 2026-09-26 |
-| cajuice/prospero | 1 | 5 | 1 | 2026-09-22 |
+| cajuice/prospero | 1 | 6 | 1 | 2026-09-22 |
 | LuisVogelDS/Bem-te-vi | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Cantin-do-Fogueu | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Controle-de-Campo | 0 | 0 | 0 | 2026-08-21 |
