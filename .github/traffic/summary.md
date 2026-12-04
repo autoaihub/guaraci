@@ -1,23 +1,23 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-03T05:15:52+00:00. 3708 clonagens (1680 únicas) em 66 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-04T06:06:44+00:00. 3744 clonagens (1710 únicas) em 66 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2313 | 980 | 113 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1001 | 348 | 33 | 2026-08-20 |
-| LuisVogelDS/IntraAct | 76 | 38 | 1 | 2026-08-21 |
+| autoaihub/guaraci | 2326 | 989 | 111 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1019 | 360 | 42 | 2026-08-20 |
+| LuisVogelDS/IntraAct | 76 | 40 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 1 | 2026-09-20 |
-| LuisVogelDS/retail-pulse | 36 | 33 | 3 | 2026-08-20 |
+| LuisVogelDS/retail-pulse | 37 | 34 | 4 | 2026-08-20 |
 | LuisVogelDS/LuisVogelDS | 33 | 33 | 1 | 2026-08-20 |
 | LuisVogelDS/churnlab | 29 | 29 | 1 | 2026-08-20 |
-| LuisVogelDS/loadbay | 29 | 29 | 2 | 2026-08-20 |
+| LuisVogelDS/loadbay | 29 | 29 | 1 | 2026-08-20 |
 | LuisVogelDS/vitrine | 26 | 27 | 1 | 2026-08-20 |
 | LuisVogelDS/MemoriaRam | 24 | 16 | 1 | 2026-08-21 |
 | LuisVogelDS/Alquimia | 8 | 2 | 0 | 2026-08-21 |
-| LuisVogelDS/HarpyNest | 8 | 31 | 1 | 2026-09-19 |
+| LuisVogelDS/HarpyNest | 8 | 32 | 1 | 2026-09-19 |
 | cajuice/cajuzinho | 6 | 5 | 0 | 2026-09-22 |
-| LuisVogelDS/GolDePlaca | 5 | 13 | 1 | 2026-09-13 |
+| LuisVogelDS/GolDePlaca | 5 | 14 | 1 | 2026-09-13 |
 | LuisVogelDS/presto | 5 | 4 | 1 | 2026-10-18 |
 | LuisVogelDS/Volvo | 4 | 4 | 1 | 2026-08-20 |
 | cajuice/clinica | 4 | 17 | 1 | 2026-09-23 |
@@ -34,7 +34,11 @@ Atualizado em 2026-12-03T05:15:52+00:00. 3708 clonagens (1680 únicas) em 66 rep
 | cajuice/game-slime | 2 | 2 | 0 | 2026-09-23 |
 | cajuice/site | 2 | 2 | 0 | 2026-09-22 |
 | LuisVogelDS/CartaoVermelho | 1 | 1 | 0 | 2026-08-18 |
+| LuisVogelDS/Controle-de-Campo | 1 | 1 | 1 | 2026-08-21 |
+| LuisVogelDS/DataSushi | 1 | 1 | 1 | 2026-08-21 |
+| LuisVogelDS/EsquemaTatico | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/Prospero | 1 | 1 | 0 | 2026-08-21 |
+| LuisVogelDS/ScoutCamisa10 | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/adormecer-abas | 1 | 1 | 0 | 2026-09-26 |
 | LuisVogelDS/exposicao | 1 | 1 | 1 | 2026-10-22 |
 | LuisVogelDS/hub-2ms | 1 | 1 | 0 | 2026-09-22 |
@@ -46,14 +50,10 @@ Atualizado em 2026-12-03T05:15:52+00:00. 3708 clonagens (1680 únicas) em 66 rep
 | cajuice/prospero | 1 | 6 | 1 | 2026-09-22 |
 | LuisVogelDS/Bem-te-vi | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Cantin-do-Fogueu | 0 | 0 | 0 | 2026-08-21 |
-| LuisVogelDS/Controle-de-Campo | 0 | 0 | 0 | 2026-08-21 |
-| LuisVogelDS/DataSushi | 0 | 0 | 0 | 2026-08-21 |
-| LuisVogelDS/EsquemaTatico | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/GobbleGoblinMobile | 0 | 0 | 0 | 2026-09-17 |
 | LuisVogelDS/GotaDeSolCatalogo | 0 | 0 | 0 | 2026-08-29 |
 | LuisVogelDS/Ilhota | 0 | 0 | 0 | 2026-09-17 |
 | LuisVogelDS/MemoriasPostumasDeBrazucas | 0 | 0 | 0 | 2026-08-21 |
-| LuisVogelDS/ScoutCamisa10 | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Tarja | 0 | 0 | 0 | 2026-11-03 |
 | LuisVogelDS/Tatuacu | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/baldor-scraper | 0 | 0 | 0 | 2026-08-20 |

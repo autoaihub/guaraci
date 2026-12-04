@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-03T05:15:52+00:00",
+  "updated_at": "2026-12-04T06:06:44+00:00",
   "repo_count": 66,
-  "total_clones": 3708,
-  "total_uniques": 1680,
+  "total_clones": 3744,
+  "total_uniques": 1710,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2313,
-      "total_uniques": 980,
-      "uniques_14d": 113,
+      "total_clones": 2326,
+      "total_uniques": 989,
+      "uniques_14d": 111,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1001,
-      "total_uniques": 348,
-      "uniques_14d": 33,
+      "total_clones": 1019,
+      "total_uniques": 360,
+      "uniques_14d": 42,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/IntraAct",
       "total_clones": 76,
-      "total_uniques": 38,
+      "total_uniques": 40,
       "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
@@ -34,9 +34,9 @@
     },
     {
       "repo": "LuisVogelDS/retail-pulse",
-      "total_clones": 36,
-      "total_uniques": 33,
-      "uniques_14d": 3,
+      "total_clones": 37,
+      "total_uniques": 34,
+      "uniques_14d": 4,
       "tracking_since": "2026-08-20"
     },
     {
@@ -57,7 +57,7 @@
       "repo": "LuisVogelDS/loadbay",
       "total_clones": 29,
       "total_uniques": 29,
-      "uniques_14d": 2,
+      "uniques_14d": 1,
       "tracking_since": "2026-08-20"
     },
     {
@@ -84,7 +84,7 @@
     {
       "repo": "LuisVogelDS/HarpyNest",
       "total_clones": 8,
-      "total_uniques": 31,
+      "total_uniques": 32,
       "uniques_14d": 1,
       "tracking_since": "2026-09-19"
     },
@@ -98,7 +98,7 @@
     {
       "repo": "LuisVogelDS/GolDePlaca",
       "total_clones": 5,
-      "total_uniques": 13,
+      "total_uniques": 14,
       "uniques_14d": 1,
       "tracking_since": "2026-09-13"
     },
@@ -215,10 +215,38 @@
       "tracking_since": "2026-08-18"
     },
     {
+      "repo": "LuisVogelDS/Controle-de-Campo",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
+      "tracking_since": "2026-08-21"
+    },
+    {
+      "repo": "LuisVogelDS/DataSushi",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
+      "tracking_since": "2026-08-21"
+    },
+    {
+      "repo": "LuisVogelDS/EsquemaTatico",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
+      "tracking_since": "2026-08-21"
+    },
+    {
       "repo": "LuisVogelDS/Prospero",
       "total_clones": 1,
       "total_uniques": 1,
       "uniques_14d": 0,
+      "tracking_since": "2026-08-21"
+    },
+    {
+      "repo": "LuisVogelDS/ScoutCamisa10",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
     {
@@ -299,27 +327,6 @@
       "tracking_since": "2026-08-21"
     },
     {
-      "repo": "LuisVogelDS/Controle-de-Campo",
-      "total_clones": 0,
-      "total_uniques": 0,
-      "uniques_14d": 0,
-      "tracking_since": "2026-08-21"
-    },
-    {
-      "repo": "LuisVogelDS/DataSushi",
-      "total_clones": 0,
-      "total_uniques": 0,
-      "uniques_14d": 0,
-      "tracking_since": "2026-08-21"
-    },
-    {
-      "repo": "LuisVogelDS/EsquemaTatico",
-      "total_clones": 0,
-      "total_uniques": 0,
-      "uniques_14d": 0,
-      "tracking_since": "2026-08-21"
-    },
-    {
       "repo": "LuisVogelDS/GobbleGoblinMobile",
       "total_clones": 0,
       "total_uniques": 0,
@@ -342,13 +349,6 @@
     },
     {
       "repo": "LuisVogelDS/MemoriasPostumasDeBrazucas",
-      "total_clones": 0,
-      "total_uniques": 0,
-      "uniques_14d": 0,
-      "tracking_since": "2026-08-21"
-    },
-    {
-      "repo": "LuisVogelDS/ScoutCamisa10",
       "total_clones": 0,
       "total_uniques": 0,
       "uniques_14d": 0,
