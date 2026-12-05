@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-04T06:06:44+00:00",
-  "repo_count": 66,
-  "total_clones": 3744,
-  "total_uniques": 1710,
+  "updated_at": "2026-12-05T14:31:03+00:00",
+  "repo_count": 67,
+  "total_clones": 3822,
+  "total_uniques": 1774,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2326,
-      "total_uniques": 989,
-      "uniques_14d": 111,
+      "total_clones": 2388,
+      "total_uniques": 1038,
+      "uniques_14d": 149,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1019,
-      "total_uniques": 360,
-      "uniques_14d": 42,
+      "total_clones": 1027,
+      "total_uniques": 365,
+      "uniques_14d": 43,
       "tracking_since": "2026-08-20"
     },
     {
@@ -36,27 +36,27 @@
       "repo": "LuisVogelDS/retail-pulse",
       "total_clones": 37,
       "total_uniques": 34,
-      "uniques_14d": 4,
+      "uniques_14d": 3,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/LuisVogelDS",
-      "total_clones": 33,
-      "total_uniques": 33,
-      "uniques_14d": 1,
+      "total_clones": 35,
+      "total_uniques": 35,
+      "uniques_14d": 2,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/churnlab",
-      "total_clones": 29,
-      "total_uniques": 29,
-      "uniques_14d": 1,
+      "total_clones": 31,
+      "total_uniques": 31,
+      "uniques_14d": 2,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/loadbay",
-      "total_clones": 29,
-      "total_uniques": 29,
+      "total_clones": 30,
+      "total_uniques": 30,
       "uniques_14d": 1,
       "tracking_since": "2026-08-20"
     },
@@ -84,9 +84,16 @@
     {
       "repo": "LuisVogelDS/HarpyNest",
       "total_clones": 8,
-      "total_uniques": 32,
+      "total_uniques": 34,
       "uniques_14d": 1,
       "tracking_since": "2026-09-19"
+    },
+    {
+      "repo": "LuisVogelDS/GolDePlaca",
+      "total_clones": 6,
+      "total_uniques": 15,
+      "uniques_14d": 2,
+      "tracking_since": "2026-09-13"
     },
     {
       "repo": "cajuice/cajuzinho",
@@ -94,13 +101,6 @@
       "total_uniques": 5,
       "uniques_14d": 0,
       "tracking_since": "2026-09-22"
-    },
-    {
-      "repo": "LuisVogelDS/GolDePlaca",
-      "total_clones": 5,
-      "total_uniques": 14,
-      "uniques_14d": 1,
-      "tracking_since": "2026-09-13"
     },
     {
       "repo": "LuisVogelDS/presto",
@@ -143,6 +143,13 @@
       "total_uniques": 2,
       "uniques_14d": 0,
       "tracking_since": "2026-09-19"
+    },
+    {
+      "repo": "LuisVogelDS/CartaoVermelho",
+      "total_clones": 2,
+      "total_uniques": 2,
+      "uniques_14d": 1,
+      "tracking_since": "2026-08-18"
     },
     {
       "repo": "LuisVogelDS/GobbleGoblin",
@@ -208,13 +215,6 @@
       "tracking_since": "2026-09-22"
     },
     {
-      "repo": "LuisVogelDS/CartaoVermelho",
-      "total_clones": 1,
-      "total_uniques": 1,
-      "uniques_14d": 0,
-      "tracking_since": "2026-08-18"
-    },
-    {
       "repo": "LuisVogelDS/Controle-de-Campo",
       "total_clones": 1,
       "total_uniques": 1,
@@ -276,6 +276,13 @@
       "total_uniques": 1,
       "uniques_14d": 0,
       "tracking_since": "2026-09-22"
+    },
+    {
+      "repo": "LuisVogelDS/planos-2ms",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
+      "tracking_since": "2026-11-21"
     },
     {
       "repo": "cajuice/FangYouVeryMuch",
