@@ -1,11 +1,11 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-06T14:33:33+00:00. 3905 clonagens (1847 únicas) em 67 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-07T17:14:45+00:00. 3925 clonagens (1865 únicas) em 67 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2464 | 1105 | 209 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1032 | 368 | 44 | 2026-08-20 |
+| autoaihub/guaraci | 2484 | 1123 | 218 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1032 | 368 | 42 | 2026-08-20 |
 | LuisVogelDS/IntraAct | 76 | 41 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 1 | 2026-09-20 |
 | LuisVogelDS/retail-pulse | 38 | 35 | 4 | 2026-08-20 |

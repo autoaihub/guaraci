@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-06T14:33:33+00:00",
+  "updated_at": "2026-12-07T17:14:45+00:00",
   "repo_count": 67,
-  "total_clones": 3905,
-  "total_uniques": 1847,
+  "total_clones": 3925,
+  "total_uniques": 1865,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2464,
-      "total_uniques": 1105,
-      "uniques_14d": 209,
+      "total_clones": 2484,
+      "total_uniques": 1123,
+      "uniques_14d": 218,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
       "total_clones": 1032,
       "total_uniques": 368,
-      "uniques_14d": 44,
+      "uniques_14d": 42,
       "tracking_since": "2026-08-20"
     },
     {
