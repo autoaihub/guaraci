@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Optional
 from uuid import uuid4
 
+from guaraci.core.http import api_bytes_total
 from guaraci.core.results import JobResult
 from guaraci.core.security import ensure_allowed_output_dir
 from guaraci.services.downloads import DownloadService
@@ -57,6 +58,17 @@ class DownloadJob:
     files_completed: int = 0
     bytes_downloaded: int = 0
     bytes_total: Optional[int] = None
+    # Parte de ``bytes_downloaded`` que veio de respostas de API (páginas
+    # JSON): conta no volume e no limite, mas não entra na razão contra
+    # ``bytes_total``, que só conhece o tamanho dos arquivos.
+    api_bytes: int = 0
+    # Avisos da coleta e sinal de resultado incompleto, para a interface
+    # mostrar sem ler os eventos. ``incomplete_reason``: ``page_limit`` (parou
+    # no teto de páginas) ou ``origin_stopped`` (a origem falhou no meio).
+    warnings: List[str] = field(default_factory=list)
+    incomplete: bool = False
+    incomplete_reason: Optional[str] = None
+    incomplete_limit: Optional[int] = None
     elapsed_seconds: float = 0.0
     eta_seconds: Optional[float] = None
     output_dir: Optional[str] = None
@@ -64,6 +76,15 @@ class DownloadJob:
     owner_id: Optional[str] = None
     expires_at: Optional[str] = None
     purged_at: Optional[str] = None
+
+    @property
+    def progress_indeterminate(self) -> bool:
+        """Coleta em curso sem total conhecido (API paginada): não há porcentagem."""
+        return (
+            self.status in {"running", "cancel_requested"}
+            and self.files_total <= 0
+            and not (self.bytes_total or 0) > 0
+        )
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -87,6 +108,12 @@ class DownloadJob:
             "files_completed": self.files_completed,
             "bytes_downloaded": self.bytes_downloaded,
             "bytes_total": self.bytes_total,
+            "api_bytes": self.api_bytes,
+            "progress_indeterminate": self.progress_indeterminate,
+            "warnings": list(self.warnings),
+            "incomplete": self.incomplete,
+            "incomplete_reason": self.incomplete_reason,
+            "incomplete_limit": self.incomplete_limit,
             "elapsed_seconds": round(self.elapsed_seconds, 2),
             "eta_seconds": None if self.eta_seconds is None else round(self.eta_seconds, 2),
             "output_dir": self.output_dir,
@@ -648,6 +675,20 @@ class DownloadJobService:
         per_file_totals: Dict[str, int] = {}
         completed_files: set[str] = set()
         progress_log_state = {"last_persist_ts": 0.0}
+        # Bytes de API: o medidor é por thread, então só a thread que roda a
+        # coleta o consulta (a base zera o que a thread acumulou em jobs antes).
+        run_thread = threading.get_ident()
+        api_meter = {"base": api_bytes_total(), "seen": 0}
+
+        def sync_api_bytes_locked(running_job: DownloadJob) -> None:
+            if threading.get_ident() != run_thread:
+                return
+            used = max(0, api_bytes_total() - api_meter["base"])
+            delta = used - api_meter["seen"]
+            if delta > 0:
+                api_meter["seen"] = used
+                running_job.api_bytes += delta
+                running_job.bytes_downloaded += delta
 
         def progress_callback(event_payload: Dict[str, object]) -> None:
             now = time.monotonic()
@@ -655,6 +696,7 @@ class DownloadJobService:
                 if job_id not in self._jobs:
                     return
                 running_job = self._jobs[job_id]
+                sync_api_bytes_locked(running_job)
                 self._apply_progress_event_locked(
                     running_job,
                     event_payload,
@@ -699,17 +741,21 @@ class DownloadJobService:
                 self._persist_jobs_locked()
 
             try:
-                result = self._download_service.run(
-                    source,
-                    progress_callback=progress_callback,
-                    **params,
-                )
+                try:
+                    result = self._download_service.run(
+                        source,
+                        progress_callback=progress_callback,
+                        **params,
+                    )
+                finally:
+                    with self._lock:
+                        if job_id in self._jobs:
+                            sync_api_bytes_locked(self._jobs[job_id])
             except JobLimitExceeded as exc:
                 with self._lock:
                     job = self._jobs[job_id]
                     job.status = "failed"
                     job.finished_at = self._utcnow()
-                    job.progress = 100.0
                     job.error = str(exc)
                     job.error_retryable = False
                     job.error_category = "limit"
@@ -750,8 +796,9 @@ class DownloadJobService:
                         )
                     else:
                         job.status = "failed"
+                        # Sem 100%: falha antes de começar não pode parecer coleta
+                        # concluída; o progresso fica onde parou.
                         job.finished_at = self._utcnow()
-                        job.progress = 100.0
                         job.error = str(exc)
                         job.error_category = info.category
                         if hasattr(exc, "retryable"):
@@ -784,7 +831,6 @@ class DownloadJobService:
                     )
                 else:
                     job.finished_at = self._utcnow()
-                    job.progress = 100.0
                     job.result = result
                     job.output_dir = self._detect_output_dir(job)
                     self._set_expiry_locked(job)
@@ -803,8 +849,10 @@ class DownloadJobService:
                         )
                     else:
                         job.status = "completed"
+                        job.progress = 100.0
                         job.error = None
                         job.error_category = None
+                        self._mark_incomplete_locked(job, result)
                         # Os avisos da coleta (truncamento no limite de páginas,
                         # recorte sem registros) viram eventos do job: antes
                         # ficavam só no manifesto em disco e a interface exibia
@@ -935,7 +983,8 @@ class DownloadJobService:
             progress_candidates.append((job.files_completed / job.files_total) * 100.0)
 
         if job.bytes_total is not None and job.bytes_total > 0:
-            progress_candidates.append((job.bytes_downloaded / job.bytes_total) * 100.0)
+            file_bytes_done = max(0, job.bytes_downloaded - job.api_bytes)
+            progress_candidates.append((file_bytes_done / job.bytes_total) * 100.0)
 
         doc_index = self._to_int(event_payload.get("document_index"), default=0)
         docs_total = self._to_int(event_payload.get("documents_total"), default=0)
@@ -960,6 +1009,8 @@ class DownloadJobService:
         file_name = self._short_name(file_path)
         if event == "download_start":
             total = self._to_int(event_payload.get("documents_total"), default=0)
+            if total <= 0:
+                return "Download started. The source does not report a total up front."
             return f"Download started. Files to process: {total}."
         if event == "file_start":
             return f"Starting download: {file_name}."
@@ -1006,11 +1057,33 @@ class DownloadJobService:
             return str(url)
         return None
 
+    @staticmethod
+    def _mark_incomplete_locked(job: DownloadJob, result: JobResult) -> None:
+        """Registra no job o motivo de a coleta ter saído incompleta, se saiu."""
+        job.warnings = [str(w) for w in getattr(result, "warnings", []) or []]
+        metadata = result.metadata if isinstance(result.metadata, dict) else {}
+        stopped = metadata.get("stopped_endpoints")
+        if getattr(result, "truncated", False):
+            job.incomplete = True
+            job.incomplete_reason = "page_limit"
+            limit = metadata.get("max_pages")
+            try:
+                job.incomplete_limit = int(limit) if limit else None
+            except (TypeError, ValueError):
+                job.incomplete_limit = None
+        elif isinstance(stopped, list) and stopped:
+            job.incomplete = True
+            job.incomplete_reason = "origin_stopped"
+            job.incomplete_limit = None
+        else:
+            job.incomplete = False
+            job.incomplete_reason = None
+            job.incomplete_limit = None
+
     def _mark_canceled_locked(self, job: DownloadJob, message: str) -> None:
         job.status = "canceled"
         job.cancel_requested = True
         job.finished_at = self._utcnow()
-        job.progress = 100.0
         job.result = None
         job.error = message
         job.error_retryable = True
@@ -1122,6 +1195,11 @@ class DownloadJobService:
             files_completed=job.files_completed,
             bytes_downloaded=job.bytes_downloaded,
             bytes_total=job.bytes_total,
+            api_bytes=job.api_bytes,
+            warnings=list(job.warnings),
+            incomplete=job.incomplete,
+            incomplete_reason=job.incomplete_reason,
+            incomplete_limit=job.incomplete_limit,
             elapsed_seconds=job.elapsed_seconds,
             eta_seconds=job.eta_seconds,
             output_dir=job.output_dir,
@@ -1200,7 +1278,6 @@ class DownloadJobService:
             job = self._job_from_payload(item)
             if job.status in self.INTERRUPTED_STATES:
                 job.status = "failed"
-                job.progress = 100.0
                 job.finished_at = job.finished_at or self._utcnow()
                 job.error = job.error or "Job interrupted by process restart."
                 job.error_category = job.error_category or "internal"
@@ -1266,6 +1343,15 @@ class DownloadJobService:
             files_completed=self._to_int(payload.get("files_completed"), default=0),
             bytes_downloaded=self._to_int(payload.get("bytes_downloaded"), default=0),
             bytes_total=self._optional_int(payload.get("bytes_total")),
+            api_bytes=self._to_int(payload.get("api_bytes"), default=0),
+            warnings=[
+                str(item)
+                for item in (payload.get("warnings") or [])
+                if isinstance(payload.get("warnings"), list)
+            ],
+            incomplete=bool(payload.get("incomplete", False)),
+            incomplete_reason=self._optional_str(payload.get("incomplete_reason")),
+            incomplete_limit=self._optional_int(payload.get("incomplete_limit")),
             elapsed_seconds=self._to_float(payload.get("elapsed_seconds"), default=0.0),
             eta_seconds=self._optional_float(payload.get("eta_seconds")),
             output_dir=self._optional_str(payload.get("output_dir")),

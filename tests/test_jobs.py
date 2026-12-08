@@ -338,7 +338,8 @@ def test_restart_marks_inflight_jobs_as_failed(tmp_path) -> None:  # noqa: ANN00
     restored = service.get_job("job-1")
 
     assert restored.status == "failed"
-    assert restored.progress == 100.0
+    # Falha não vira 100%: o progresso fica onde a coleta parou.
+    assert restored.progress == 30.0
     assert restored.error == "Job interrupted by process restart."
 
 

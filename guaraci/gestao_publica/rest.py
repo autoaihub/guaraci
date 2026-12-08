@@ -28,6 +28,7 @@ from guaraci.core.http import (
     READ_ERRORS,
     ApiClientError,
     classify_http_status,
+    count_api_bytes,
     is_timeout_reason,
     request_with_retry,
 )
@@ -123,6 +124,7 @@ class JsonApiClient:
             try:
                 with urlopen(request, timeout=self.timeout_seconds) as response:
                     raw = response.read()
+                    count_api_bytes(raw)
             except HTTPError as exc:
                 category, retryable = classify_http_status(exc.code)
                 raise JsonApiError(

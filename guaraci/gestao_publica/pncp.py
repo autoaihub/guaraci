@@ -223,4 +223,6 @@ class PncpContratacoesDataSource(DataSource):
             "pages": pages,
             "duplicates": duplicates,
             "export_warning": " ".join(warnings) or None,
+            "truncated": truncated,
+            "max_pages": limit,
         }

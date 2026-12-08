@@ -26,6 +26,7 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import threading
 import time
 from typing import Any, Callable, Mapping, Tuple, Type, TypeVar
 from urllib.error import HTTPError, URLError
@@ -35,6 +36,25 @@ DEFAULT_BACKOFF_SECONDS = 0.25
 DEFAULT_BACKOFF_CAP_SECONDS = 30.0
 
 _T = TypeVar("_T")
+
+# Medidor de bytes de resposta de API, por thread. Baixar página de API conta
+# como baixar arquivo: o serviço de jobs lê este total (na thread da coleta) e
+# soma ao volume do job, que também alimenta o limite de bytes por coleta.
+_api_meter = threading.local()
+
+
+def count_api_bytes(raw: Any) -> None:
+    """Soma o tamanho de um corpo de resposta de API ao medidor da thread."""
+    try:
+        size = len(raw)
+    except TypeError:
+        return
+    _api_meter.total = getattr(_api_meter, "total", 0) + size
+
+
+def api_bytes_total() -> int:
+    """Total acumulado de bytes de API lidos pela thread atual."""
+    return int(getattr(_api_meter, "total", 0))
 
 # Falhas de transporte que surgem DURANTE ``response.read()``, depois que o
 # servidor já respondeu: corpo truncado (``IncompleteRead``), servidor que
@@ -201,6 +221,7 @@ def open_response(
     try:
         with open_fn(request, timeout=timeout) as response:
             raw_bytes: bytes = response.read()
+            count_api_bytes(raw_bytes)
             headers = getattr(response, "headers", None)
             return raw_bytes, headers
     except HTTPError as exc:

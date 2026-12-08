@@ -28,6 +28,7 @@ _ENV_KEYS = (
     "GUARACI_MIN_FREE_DISK_GB",
     "GUARACI_JANITOR_SECONDS",
     "GUARACI_ORIGIN_PROBE_SECONDS",
+    "GUARACI_CAPTCHA",
 )
 
 
@@ -70,6 +71,8 @@ def hosted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         "GUARACI_MIN_FREE_DISK_GB": "0",
         "GUARACI_JANITOR_SECONDS": "3600",
         "GUARACI_ORIGIN_PROBE_SECONDS": "0",
+        # O desafio do cadastro tem arquivo próprio de testes (test_hosted_captcha.py).
+        "GUARACI_CAPTCHA": "false",
     }
     for key, value in env.items():
         monkeypatch.setenv(key, value)

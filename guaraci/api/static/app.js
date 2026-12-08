@@ -111,6 +111,11 @@ const I18N = {
     lbl_current_file: "Arquivo atual",
     lbl_output_folder: "Destino",
     lbl_attempt: "tentativa",
+    incomplete_page_limit: "Resultado incompleto: a coleta parou no limite de {n} páginas da API antes de chegar ao fim dos dados. Para obter tudo, reduza o período, filtre por UF ou município, ou aumente o limite de páginas e refaça.",
+    incomplete_page_limit_nolimit: "Resultado incompleto: a coleta parou no limite de páginas da API antes de chegar ao fim dos dados. Para obter tudo, reduza o período, filtre por UF ou município, ou aumente o limite de páginas e refaça.",
+    incomplete_origin_stopped: "Resultado incompleto: a origem deixou de responder no meio da coleta, e o arquivo traz só o que veio antes disso. Refaça com um recorte menor (UF, município, período).",
+    incomplete_badge: "incompleto",
+    pages_unit: "págs.",
     log_title: "Log da execução",
     no_logs: "Sem logs para exibir ainda.",
     no_params_set: "padrões da fonte",
@@ -242,6 +247,11 @@ const I18N = {
     lbl_current_file: "Current file",
     lbl_output_folder: "Destination",
     lbl_attempt: "attempt",
+    incomplete_page_limit: "Incomplete result: the collection stopped at the API page limit ({n} pages) before reaching the end of the data. To get everything, narrow the period, filter by state or municipality, or raise the page limit and run again.",
+    incomplete_page_limit_nolimit: "Incomplete result: the collection stopped at the API page limit before reaching the end of the data. To get everything, narrow the period, filter by state or municipality, or raise the page limit and run again.",
+    incomplete_origin_stopped: "Incomplete result: the source stopped answering midway, and the file holds only what arrived before that. Run again with a narrower cut (state, municipality, period).",
+    incomplete_badge: "incomplete",
+    pages_unit: "pages",
     log_title: "Execution log",
     no_logs: "No logs to display yet.",
     no_params_set: "source defaults",
@@ -1347,6 +1357,21 @@ function renderKpis() {
   document.getElementById("kpi-files-note").textContent = tf("kpi_files_note", { n: files });
 }
 
+// Aviso de resultado incompleto (teto de páginas ou origem que parou).
+function incompleteText(job) {
+  if (!job || !job.incomplete) return "";
+  if (job.incomplete_reason === "origin_stopped") return t("incomplete_origin_stopped");
+  if (job.incomplete_limit) return tf("incomplete_page_limit", { n: job.incomplete_limit });
+  return t("incomplete_page_limit_nolimit");
+}
+
+// "2 / 10" quando o total é conhecido; só "2 págs." quando a API não informa total.
+function filesCountText(job) {
+  const done = Number(job.files_completed || 0);
+  const total = Number(job.files_total || 0);
+  return total > 0 ? String(done) + " / " + String(total) : String(done) + " " + t("pages_unit");
+}
+
 function renderJobs() {
   const body = document.getElementById("jobs-body");
   body.innerHTML = "";
@@ -1360,7 +1385,8 @@ function renderJobs() {
   }
   visible.forEach((job) => {
     const pct = Math.max(0, Math.min(100, Number(job.progress || 0)));
-    const live = job.status === "running" || job.status === "cancel_requested" ? " is-live" : "";
+    const indet = job.progress_indeterminate === true;
+    const live = (job.status === "running" || job.status === "cancel_requested" ? " is-live" : "") + (indet ? " is-indeterminate" : "");
     const tr = document.createElement("tr");
     if (selectedJobId === job.job_id && document.body.classList.contains("drawer-open")) {
       tr.setAttribute("aria-selected", "true");
@@ -1368,10 +1394,10 @@ function renderJobs() {
     tr.innerHTML =
       "<td class='c-id'>" + escapeHtml(String(job.job_id).slice(0, 10)) + "</td>" +
       "<td class='src-cell'><strong>" + escapeHtml(sourceTitle(job.source)) + "</strong><span>" + escapeHtml(job.source) + "</span></td>" +
-      "<td>" + badgeHtml(job.status) + "</td>" +
+      "<td>" + badgeHtml(job.status) + (job.incomplete ? " <small title='" + escapeHtml(incompleteText(job)) + "'>(" + escapeHtml(t("incomplete_badge")) + ")</small>" : "") + "</td>" +
       "<td><div class='meter'><div class='meter-track'><div class='meter-fill" + live + "' style='width:" + pct + "%'></div></div>" +
-        "<span class='meter-pct'>" + pct.toFixed(0) + "%</span></div></td>" +
-      "<td class='c-num'>" + escapeHtml(String(job.files_completed || 0)) + " / " + escapeHtml(String(job.files_total || 0)) + "</td>" +
+        "<span class='meter-pct'>" + (indet ? "--" : pct.toFixed(0) + "%") + "</span></div></td>" +
+      "<td class='c-num'>" + escapeHtml(filesCountText(job)) + "</td>" +
       "<td class='c-num'>" + escapeHtml(String(job.attempt || 1)) + "</td>";
     tr.addEventListener("click", () => openDrawer(job.job_id));
     body.appendChild(tr);
@@ -1448,17 +1474,20 @@ function renderDrawer(job) {
   document.getElementById("term-title").textContent = "guaraci · " + String(job.job_id).slice(0, 14);
 
   const pct = Math.max(0, Math.min(100, Number(job.progress || 0)));
-  document.getElementById("d-pct").textContent =
-    pct.toFixed(1).replace(".", currentLang === "en" ? "." : ",") + "%";
+  const indet = job.progress_indeterminate === true;
+  document.getElementById("d-pct").textContent = indet
+    ? "--"
+    : pct.toFixed(1).replace(".", currentLang === "en" ? "." : ",") + "%";
   const fill = document.getElementById("d-fill");
   fill.style.width = pct.toFixed(1) + "%";
   fill.classList.toggle("is-live", job.status === "running" || job.status === "cancel_requested");
+  fill.classList.toggle("is-indeterminate", indet);
   document.getElementById("d-progressbar").setAttribute("aria-valuenow", pct.toFixed(1));
 
   const bytes = humanBytes(job.bytes_downloaded);
   const bytesTotal = job.bytes_total ? " / " + humanBytes(job.bytes_total) : "";
   document.getElementById("d-files-bytes").textContent =
-    String(job.files_completed || 0) + " / " + String(job.files_total || 0) + " · " + bytes + bytesTotal;
+    filesCountText(job) + " · " + bytes + bytesTotal;
   document.getElementById("d-time").textContent =
     formatSeconds(job.elapsed_seconds) + " · ETA " + formatSeconds(job.eta_seconds);
 
@@ -1474,6 +1503,11 @@ function renderDrawer(job) {
   } else {
     errorBox.hidden = true;
   }
+
+  const warnBox = document.getElementById("d-warning");
+  const warnText = incompleteText(job);
+  warnBox.hidden = !warnText;
+  warnBox.textContent = warnText;
 
   document.getElementById("d-cancel").disabled = isTerminalStatus(job.status) || job.status === "cancel_requested";
   document.getElementById("d-retry").disabled = !(job.status === "failed" || job.status === "canceled");

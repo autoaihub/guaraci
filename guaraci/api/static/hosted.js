@@ -25,6 +25,8 @@ Object.assign(I18N.pt, {
   auth_signup_done: "Pedido enviado. O acesso depende de aprovação.",
   auth_tab_signup_open: "Criar conta",
   auth_signup_btn_open: "Criar conta e entrar",
+  auth_captcha_checking: "Verificando que você não é um robô, só um instante.",
+  auth_captcha_failed: "Não foi possível concluir a verificação. Recarregue a página e tente de novo.",
   auth_logging_note: "Para melhorar o serviço, registramos seus acessos, as telas visitadas e o endereço IP. Os detalhes estão na política de privacidade.",
   auth_google_btn: "Entrar com Google",
   auth_google_note: "Primeiro acesso? Entre com a sua conta Google. Quem ainda não está na lista da equipe fica aguardando a aprovação de um administrador.",
@@ -164,6 +166,7 @@ Object.assign(I18N.pt, {
   ev_login_ok: "Login",
   ev_login_fail: "Login recusado",
   ev_lockout: "Bloqueio temporário",
+  ev_signup_blocked: "Cadastro barrado",
   ev_logout: "Saída",
   ev_job_create: "Coleta criada",
   ev_job_rejected: "Coleta rejeitada",
@@ -191,6 +194,8 @@ Object.assign(I18N.en, {
   auth_signup_done: "Request sent. Access depends on approval.",
   auth_tab_signup_open: "Create account",
   auth_signup_btn_open: "Create account and sign in",
+  auth_captcha_checking: "Checking that you are not a robot, one moment.",
+  auth_captcha_failed: "The check could not be completed. Reload the page and try again.",
   auth_logging_note: "To improve the service, we record your visits, the screens you open and your IP address. Details are in the privacy policy.",
   auth_google_btn: "Sign in with Google",
   auth_google_note: "First time here? Sign in with your Google account. People not yet on the team list wait for an administrator's approval.",
@@ -330,6 +335,7 @@ Object.assign(I18N.en, {
   ev_login_ok: "Login",
   ev_login_fail: "Login rejected",
   ev_lockout: "Temporary lockout",
+  ev_signup_blocked: "Sign-up blocked",
   ev_logout: "Sign out",
   ev_job_create: "Download created",
   ev_job_rejected: "Download rejected",
@@ -344,7 +350,7 @@ let me = null;
 const adminState = { tab: "overview", days: 30, userStatus: "pending", userId: null, eventKind: "", errorCategory: "", errorId: null, seq: 0 };
 const ERROR_CATEGORIES = ["unreachable", "upstream", "not_found", "invalid", "limit", "no_files", "internal"];
 const EVENT_KINDS = [
-  "page_view", "signup", "login_ok", "login_fail", "lockout", "logout",
+  "page_view", "signup", "signup_blocked", "login_ok", "login_fail", "lockout", "logout",
   "job_create", "job_rejected", "job_cancel", "job_retry", "download", "admin_action"
 ];
 
@@ -575,6 +581,38 @@ function showAuthMsg(id, text) {
   box.hidden = !text;
 }
 
+/* Desafio do cadastro (prova de trabalho, ver guaraci/hosted/captcha.py): o
+   servidor manda o hash de sal + n e o navegador acha o n. Começa ao abrir a aba,
+   para estar pronto quando a pessoa terminar de preencher. */
+let captchaJob = null;
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function solveCaptcha() {
+  const response = await fetch("/auth/challenge", { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok) throw new Error("challenge " + response.status);
+  const ch = await response.json();
+  if (!ch.enabled) return null;
+  const batch = 400;
+  for (let start = 0; start < ch.max_number; start += batch) {
+    const end = Math.min(ch.max_number, start + batch);
+    const hashes = await Promise.all(
+      Array.from({ length: end - start }, (_, i) => sha256Hex(ch.salt + (start + i)))
+    );
+    const hit = hashes.indexOf(ch.challenge);
+    if (hit >= 0) return { token: ch.token, number: start + hit };
+  }
+  throw new Error("challenge unsolved");
+}
+
+function prepareCaptcha() {
+  captchaJob = solveCaptcha();
+  captchaJob.catch(() => {}); // o erro aparece quando a pessoa envia o formulário
+}
+
 function setAuthTab(tab) {
   const login = tab !== "signup";
   byId("auth-google").hidden = !googleAuth;
@@ -585,6 +623,7 @@ function setAuthTab(tab) {
   showAuthMsg("google-msg", "");
   byId("tab-login").setAttribute("aria-selected", String(login));
   byId("tab-signup").setAttribute("aria-selected", String(!login));
+  if (!login && !googleAuth) prepareCaptcha();
   showAuthMsg("login-msg", "");
   showAuthMsg("signup-msg", "");
   const notice = byId("auth-notice");
@@ -698,7 +737,8 @@ async function submitSignup(event) {
     institution: byId("su-institution").value.trim(),
     purpose: byId("su-purpose").value.trim(),
     password: byId("su-password").value,
-    consent: byId("su-consent").checked
+    consent: byId("su-consent").checked,
+    website: byId("su-website").value
   };
   const confirmation = byId("su-password2").value;
   let problem = "";
@@ -714,6 +754,21 @@ async function submitSignup(event) {
   btn.disabled = true;
   showAuthMsg("signup-msg", "");
   try {
+    if (!captchaJob) prepareCaptcha();
+    showAuthMsg("signup-msg", t("auth_captcha_checking"));
+    let proof;
+    try {
+      proof = await captchaJob;
+    } catch (error) {
+      prepareCaptcha();
+      showAuthMsg("signup-msg", t("auth_captcha_failed"));
+      return;
+    }
+    showAuthMsg("signup-msg", "");
+    if (proof) {
+      body.captcha_token = proof.token;
+      body.captcha_number = proof.number;
+    }
     const response = await api("/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -723,6 +778,7 @@ async function submitSignup(event) {
     const raw = await readJson(response);
     if (!response.ok) {
       showAuthMsg("signup-msg", detailOf(raw, t("auth_signup_fail")));
+      prepareCaptcha(); // cada desafio vale uma tentativa
       return;
     }
     byId("form-signup").reset();

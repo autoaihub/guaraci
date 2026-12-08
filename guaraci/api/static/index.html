@@ -89,6 +89,10 @@
         <label for="su-password2" data-i18n="f_password_confirm">Confirmação da senha</label>
         <input id="su-password2" type="password" autocomplete="new-password" minlength="10" maxlength="256" required>
       </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="su-website">Site</label>
+        <input id="su-website" type="text" tabindex="-1" autocomplete="off">
+      </div>
       <label class="check-row auth-consent">
         <input id="su-consent" type="checkbox" required>
         <span><span data-i18n="consent_pre">Li e aceito a</span> <a href="/privacidade" target="_blank" rel="noopener" data-i18n="consent_link">política de privacidade</a>.</span>
@@ -353,6 +357,7 @@
     </div>
 
     <div class="d-error" id="d-error" hidden></div>
+    <div class="d-warning" id="d-warning" hidden></div>
 
     <dl class="d-meta">
       <div><dt data-i18n="lbl_source">Fonte</dt><dd id="d-source">--</dd></div>
