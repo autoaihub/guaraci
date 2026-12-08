@@ -75,6 +75,11 @@ snis-legacy = [
     "google-cloud-bigquery>=3.11.0",
     "db-dtypes>=1.2.0"
 ]
+# Série horária do ERA5 (ARCO-ERA5, Zarr no Google Cloud): só o descompressor blosc;
+# sem xarray nem zarr. CHIRPS e OpenAQ não precisam de extra.
+clima = [
+    "numcodecs>=0.12"
+]
 api = [
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
