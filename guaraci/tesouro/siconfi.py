@@ -36,6 +36,7 @@ from guaraci.core.http import (
     READ_ERRORS,
     ApiClientError,
     classify_http_status,
+    count_api_bytes,
     is_timeout_reason,
     request_with_retry,
 )
@@ -81,7 +82,9 @@ class SiconfiClient:
             request = Request(url, headers={"User-Agent": self.USER_AGENT})
             try:
                 with urlopen(request, timeout=self.timeout_seconds) as response:
-                    return json.loads(response.read().decode("utf-8"))
+                    raw = response.read()
+                    count_api_bytes(raw)
+                    return json.loads(raw.decode("utf-8"))
             except HTTPError as exc:
                 category, retryable = classify_http_status(exc.code)
                 raise SiconfiClientError(

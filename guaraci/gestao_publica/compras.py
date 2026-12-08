@@ -138,4 +138,6 @@ class ComprasCatmatSaudeDataSource(DataSource):
             "rows": rows,
             "pages": pages,
             "export_warning": " ".join(warnings) or None,
+            "truncated": truncated,
+            "max_pages": limit,
         }

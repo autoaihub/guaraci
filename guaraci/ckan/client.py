@@ -35,6 +35,7 @@ from guaraci.arquivos.http_files import transport_error
 from guaraci.core.http import (
     ApiClientError,
     classify_http_status,
+    count_api_bytes,
     is_timeout_reason,
     request_with_retry,
 )
@@ -158,7 +159,9 @@ class CkanClient:
             request = Request(url, headers={"User-Agent": self.user_agent})
             try:
                 with urlopen(request, timeout=self.timeout_seconds) as response:
-                    return response.read()
+                    raw = response.read()
+                    count_api_bytes(raw)
+                    return raw
             except HTTPError as exc:
                 raise self._http_error(exc, url) from exc
             except URLError as exc:

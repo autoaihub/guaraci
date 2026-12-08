@@ -137,4 +137,6 @@ class ObrasgovProjetosDataSource(DataSource):
             "pages": pages,
             "duplicates": duplicates,
             "export_warning": " ".join(warnings) or None,
+            "truncated": limit is not None and pages >= limit,
+            "max_pages": limit,
         }

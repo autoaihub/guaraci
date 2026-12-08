@@ -167,6 +167,12 @@ class JobStatusResponse(BaseModel):
     files_completed: int = 0
     bytes_downloaded: int = 0
     bytes_total: Optional[int] = None
+    api_bytes: int = 0
+    progress_indeterminate: bool = False
+    warnings: List[str] = Field(default_factory=list)
+    incomplete: bool = False
+    incomplete_reason: Optional[str] = None
+    incomplete_limit: Optional[int] = None
     elapsed_seconds: float = 0.0
     eta_seconds: Optional[float] = None
     output_dir: Optional[str] = None

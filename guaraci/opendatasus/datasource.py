@@ -615,14 +615,19 @@ class OpenDataSUSDataSource(DataSource):
         years = list(range(start_year, end_year + 1))
         page_size = min(max(1, int(batch_size)), 1000)
         max_pages_per_year = min(max(1, int(max_pages)), 200000)
-        estimated_pages_total = max(1, len(endpoints) * max_pages_per_year)
+        # Teto, não total: a API não informa quantas páginas existem. Mandar o
+        # teto como ``documents_total`` fazia a interface mostrar "2 / 1000"
+        # numa coleta que terminava na terceira página. O total real fica
+        # desconhecido (0) e o teto segue à parte, em ``pages_cap``.
+        pages_cap = max(1, len(endpoints) * max_pages_per_year)
 
         if progress_callback is not None:
             progress_callback(
                 {
                     "event": "download_start",
                     "source": dataset,
-                    "documents_total": estimated_pages_total,
+                    "documents_total": 0,
+                    "pages_cap": pages_cap,
                 }
             )
 
@@ -706,8 +711,10 @@ class OpenDataSUSDataSource(DataSource):
                         {
                             "event": "file_completed",
                             "source": dataset,
-                            "documents_total": estimated_pages_total,
+                            "documents_total": 0,
+                            "pages_cap": pages_cap,
                             "document_index": pages_scanned,
+                            "files_completed": pages_scanned,
                             "file_path": page_label,
                         }
                     )
@@ -849,7 +856,7 @@ class OpenDataSUSDataSource(DataSource):
                 {
                     "event": "download_complete",
                     "source": dataset,
-                    "documents_total": estimated_pages_total,
+                    "documents_total": 0,
                     "downloaded_count": len(records),
                     "pages_scanned": pages_scanned,
                     "failed_count": len(interrompidas),
