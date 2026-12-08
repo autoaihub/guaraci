@@ -79,6 +79,17 @@ class HostedSettings:
     # Intervalo do teste da porta 21 dos servidores FTP do catálogo; 0 desliga.
     # Base cujo servidor não responde aparece indisponível, com o motivo.
     origin_probe_seconds: int = 600
+    # Saúde das origens HTTP (ok, lenta, fora, bloqueada): intervalo entre
+    # rodadas de sonda, em segundos; 0 desliga. Só avisa, não bloqueia coleta.
+    http_probe_seconds: int = 0
+    # Estimativa pré-calculada de cada fonte (arquivos e volume do pedido
+    # padrão), feita em segundo plano; desligada por padrão.
+    estimate_precompute: bool = False
+    # Janela de horas do servidor (``2-6``, fim exclusivo) em que a tarefa
+    # trabalha; vazio ou ``0-24`` libera o dia todo.
+    estimate_window: str = "2-6"
+    estimate_max_age_days: float = 7.0
+    estimate_spacing_seconds: float = 30.0
     # Login com Google: ligado quando há cliente e segredo. A senha passa a
     # valer só para administrador (acesso de emergência).
     google_client_id: Optional[str] = None
@@ -141,6 +152,11 @@ class HostedSettings:
             rate_jobs_per_hour=_env_int("GUARACI_RATE_JOBS_PER_HOUR", 30),
             janitor_interval_seconds=_env_int("GUARACI_JANITOR_SECONDS", 900),
             origin_probe_seconds=_env_int("GUARACI_ORIGIN_PROBE_SECONDS", 600),
+            http_probe_seconds=_env_int("GUARACI_HTTP_PROBE_SECONDS", 0),
+            estimate_precompute=_env_bool("GUARACI_ESTIMATE_PRECOMPUTE", False),
+            estimate_window=_env("GUARACI_ESTIMATE_WINDOW", "2-6") or "",
+            estimate_max_age_days=_env_float("GUARACI_ESTIMATE_MAX_AGE_DAYS", 7),
+            estimate_spacing_seconds=_env_float("GUARACI_ESTIMATE_SPACING_SECONDS", 30),
             google_client_id=_env("GUARACI_GOOGLE_CLIENT_ID"),
             google_client_secret=_env("GUARACI_GOOGLE_CLIENT_SECRET"),
             open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),

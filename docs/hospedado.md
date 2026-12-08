@@ -64,6 +64,20 @@ Vinte e nove bases do catálogo dependem de FTP: as do DATASUS (`ftp.datasus.gov
 
 O teste cobre só a porta de controle (21). Se ela abrir e as portas passivas de dados continuarem fechadas, a base reabre, mas a coleta falha por `unreachable` e aparece na aba "Falhas".
 
+### Saúde das origens HTTP
+
+Para as demais bases, o servidor mede se a origem está respondendo. A cada `GUARACI_HTTP_PROBE_SECONDS` segundos (0 desliga, que é o padrão do código; o exemplo do `guaraci.env` sugere 1800), ele faz uma chamada leve (HEAD, ou GET de um byte quando o servidor recusa HEAD) numa URL de cada host do catálogo, uma por vez e com pausa de 2 s entre elas. O mapa de fonte para URL fica em `guaraci/services/origins.py` (portal CKAN pelo `status_show`, as demais pelo modo da fonte). O resultado entra num histórico de 12 sondas por host, em memória, e classifica a origem em `ok`, `lenta`, `fora` ou `bloqueada`:
+
+- `lenta`: o tempo passa de 3 vezes a mediana das últimas sondas `ok` do mesmo host e fica pelo menos 1,5 s acima dela (com ao menos 4 sondas de base), ou passa de 10 s;
+- `fora`: sem resposta no tempo (8 s), erro de conexão ou 5xx;
+- `bloqueada`: 401, 403 ou 429, ou o desafio de um WAF (cabeçalho `cf-mitigated` e afins).
+
+Diferente do FTP, aqui só se avisa: `/sources` traz o campo `origin_health` (status, host, ms, desde quando), a interface mostra o selo "Origem lenta", "Origem sem resposta" ou "Origem bloqueada" no cartão e o aviso no formulário, e a coleta continua liberada. A aba "Origens" do painel e `GET /admin/origins` (chave `http`) mostram o histórico de cada host.
+
+### Estimativa pré-calculada
+
+Com `GUARACI_ESTIMATE_PRECOMPUTE=true`, uma tarefa de fundo roda a estimativa de cada fonte com os parâmetros padrão do formulário, uma fonte por vez, com `GUARACI_ESTIMATE_SPACING_SECONDS` (30) entre elas, só na janela `GUARACI_ESTIMATE_WINDOW` (horas do servidor, `2-6` por padrão) e só quando não há coleta rodando. Cada resultado vale `GUARACI_ESTIMATE_MAX_AGE_DAYS` (7) e fica em `source_estimates.json`, ao lado do banco (descartável). Pulam-se as fontes sem estimativa, as indisponíveis e as que têm parâmetro obrigatório sem padrão; fonte que falha tenta de novo depois de 24 h. O cartão mostra "~X arquivos, Y MB, DD/MM" e o formulário, "Cerca de X arquivos e Y MB, estimado em DD/MM com os filtros padrão" (campo `estimate` em `/sources`).
+
 ## Implantação no VLXGUARACI
 
 A máquina é um Debian 13 com Python 3.13, sem Docker e sem sudo para a conta `sabia`. O serviço escuta HTTP na porta 8080 e o TLS termina no proxy reverso da UTFPR, que publica `guaraci.sabiadatalake.com.br`.

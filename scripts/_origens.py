@@ -14,7 +14,7 @@ Só usa a biblioteca padrão, para valer também no venv do Playwright.
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -65,3 +65,20 @@ class Alcance:
 
 
 ALCANCE = Alcance()
+
+
+def fatia_de(texto: str) -> Tuple[int, int]:
+    """``"2/4"`` vira ``(2, 4)``: a segunda de quatro fatias (``"1/1"`` é tudo)."""
+    try:
+        indice, total = (int(parte) for parte in texto.split("/", 1))
+    except ValueError as exc:
+        raise SystemExit(f"--fatia inválida: {texto!r} (use i/n, como 2/4)") from exc
+    if not 1 <= indice <= total:
+        raise SystemExit(f"--fatia inválida: {texto!r} (i entre 1 e n)")
+    return indice, total
+
+
+def aplica_fatia(itens: List[Any], texto: str) -> List[Any]:
+    """Fatia intercalada (a i-ésima de n), para espalhar as fontes pesadas entre as fatias."""
+    indice, total = fatia_de(texto)
+    return itens[indice - 1::total]

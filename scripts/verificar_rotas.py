@@ -36,7 +36,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from _origens import ALCANCE, MOTIVO as MOTIVO_ORIGEM  # noqa: E402
+from _origens import ALCANCE, MOTIVO as MOTIVO_ORIGEM, aplica_fatia  # noqa: E402
 from _temporarios import pasta_temporaria  # noqa: E402
 
 # Os jobs de teste não podem cair no histórico real (data/jobs): a raiz de
@@ -196,12 +196,21 @@ def ui_payload(schema: Dict[str, Any]) -> Dict[str, Any]:
     return params
 
 
+def linha_de_falha(fonte: str, verificacao: str, detalhe: Any) -> str:
+    return f"FALHA  {fonte:<40} {verificacao}: {detalhe}"
+
+
 class Relatorio:
     def __init__(self) -> None:
         self.linhas: List[Dict[str, Any]] = []
 
     def registra(self, fonte: str, verificacao: str, ok: bool, detalhe: Any = "") -> None:
         self.linhas.append({"fonte": fonte, "verificacao": verificacao, "ok": ok, "detalhe": detalhe})
+        if not ok:
+            # A falha sai na hora, com o mesmo texto do resumo final. Sem isso, se o
+            # runner mata a camada antes do fim (limite de 5 h, memória), nenhuma
+            # falha chega ao relatório: foi o que escondeu o 403 do MapBiomas.
+            print(f"[parcial] {linha_de_falha(fonte, verificacao, detalhe)}", flush=True)
 
     def roda(self, fonte: str, verificacao: str, fn: Callable[[], Any]) -> Any:
         try:
@@ -426,6 +435,15 @@ def camada_jobs(api: TestClient, fontes: List[Dict[str, Any]], rel: Relatorio, t
     base = pasta_temporaria("guaraci_jobs_")
 
     def um(fonte: Dict[str, Any]) -> None:
+        # inicio/fim por fonte: se a camada travar, o log diz qual fonte ficou sem fim.
+        t0 = time.monotonic()
+        print(f"inicio {fonte['source']}", flush=True)
+        try:
+            _um(fonte)
+        finally:
+            print(f"fim {fonte['source']} {time.monotonic() - t0:.0f}s", flush=True)
+
+    def _um(fonte: Dict[str, Any]) -> None:
         s = fonte["source"]
         schema = api.get(f"/sources/{s}/schema").json()
         params = params_pequenos(schema, s, base / s)
@@ -520,6 +538,7 @@ def main() -> int:
     parser.add_argument("--camada", default="offline", choices=["offline", "discovery", "jobs"])
     parser.add_argument("--fontes", default="")
     parser.add_argument("--excluir", default="")
+    parser.add_argument("--fatia", default="1/1", help="i/n: roda só a i-ésima de n fatias das fontes")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--saida", default="")
     args = parser.parse_args()
@@ -533,6 +552,7 @@ def main() -> int:
     if args.excluir:
         skip = set(args.excluir.split(","))
         fontes = [f for f in fontes if f["source"] not in skip]
+    fontes = aplica_fatia(fontes, args.fatia)
 
     rel = Relatorio()
     t0 = time.monotonic()
@@ -554,7 +574,7 @@ def main() -> int:
     print(f"{len(fontes)} fontes, {len(rel.linhas)} verificações, {len(rel.falhas)} falhas, "
           f"{len(avisos)} com aviso, {time.monotonic() - t0:.0f}s -> {saida}")
     for linha in rel.falhas:
-        print(f"FALHA  {linha['fonte']:<40} {linha['verificacao']}: {linha['detalhe']}")
+        print(linha_de_falha(linha["fonte"], linha["verificacao"], linha["detalhe"]))
     for linha in rel.linhas:
         detalhe = linha["detalhe"]
         if linha["ok"] and isinstance(detalhe, dict) and detalhe.get("aviso_origem"):

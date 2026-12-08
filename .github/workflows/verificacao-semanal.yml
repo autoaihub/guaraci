@@ -6,6 +6,15 @@ name: Verificação semanal
 # sem aviso (endpoint que some, ano que atrasa, coluna renomeada); a suíte
 # offline não enxerga isso. Quando algo quebra, abre uma issue com o resumo,
 # ou comenta na que já estiver aberta.
+#
+# Camada "origens": confere só se as URLs declaradas no catálogo ainda existem
+# (4xx, 5xx, redirecionamento permanente), em poucos minutos. As camadas
+# "rotas" e "conteudo" são divididas em fatias, cada uma com o seu job: com o
+# catálogo em 380 fontes, uma fatia única passava do limite de 5 horas e o job
+# morria sem escrever o resumo (de 2026-11-09 a 2026-11-30 as duas camadas
+# foram canceladas, e o 403 do MapBiomas, desde 2026-11-03, não chegou ao
+# relatório). O resumo agora sai num passo "always", com as falhas parciais e
+# as fontes que ficaram sem fim.
 
 on:
   schedule:
@@ -22,13 +31,26 @@ concurrency:
 
 jobs:
   verificar:
-    name: ${{ matrix.camada }}
+    name: ${{ matrix.camada }} ${{ matrix.fatia }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        camada: [rotas, conteudo, filtros, resiliencia, volume, interface]
+        include:
+          - { camada: origens, fatia: "1/1" }
+          - { camada: rotas, fatia: "1/4" }
+          - { camada: rotas, fatia: "2/4" }
+          - { camada: rotas, fatia: "3/4" }
+          - { camada: rotas, fatia: "4/4" }
+          - { camada: conteudo, fatia: "1/4" }
+          - { camada: conteudo, fatia: "2/4" }
+          - { camada: conteudo, fatia: "3/4" }
+          - { camada: conteudo, fatia: "4/4" }
+          - { camada: filtros, fatia: "1/1" }
+          - { camada: resiliencia, fatia: "1/1" }
+          - { camada: volume, fatia: "1/1" }
+          - { camada: interface, fatia: "1/1" }
     steps:
       - uses: actions/checkout@v7
 
@@ -60,7 +82,9 @@ jobs:
           python -m playwright install --with-deps chrome
 
       - name: Verificar
+        id: verificar
         env:
+          FATIA: ${{ matrix.fatia }}
           # Opcionais: sem elas as fontes com credencial saem como puladas.
           GUARACI_QUALAR_LOGIN: ${{ secrets.GUARACI_QUALAR_LOGIN }}
           GUARACI_QUALAR_SENHA: ${{ secrets.GUARACI_QUALAR_SENHA }}
@@ -80,11 +104,15 @@ jobs:
           set -o pipefail
           roda() { python "$@" 2>&1 | tee -a saida.log || status=1; }
           case "${{ matrix.camada }}" in
+            origens)     roda scripts/verificar_origens.py ;;
             rotas)
-              roda scripts/verificar_rotas.py --camada offline
-              roda scripts/verificar_rotas.py --camada discovery
-              roda scripts/verificar_rotas.py --camada jobs ;;
-            conteudo)    roda scripts/verificar_conteudo.py --workers 2 ;;
+              # offline e discovery são curtos e cobrem o catálogo todo: só na fatia 1.
+              if [ "$FATIA" = "1/4" ]; then
+                roda scripts/verificar_rotas.py --camada offline
+                roda scripts/verificar_rotas.py --camada discovery
+              fi
+              roda scripts/verificar_rotas.py --camada jobs --fatia "$FATIA" ;;
+            conteudo)    roda scripts/verificar_conteudo.py --workers 2 --fatia "$FATIA" ;;
             filtros)     roda scripts/verificar_filtros.py --workers 4 ;;
             resiliencia) roda scripts/verificar_resiliencia.py ;;
             # Pico de memória acima de 4 GB é falha. Ficam de fora os dois
@@ -105,12 +133,38 @@ jobs:
               roda scripts/verificar_interface.py --validar ;;
             volume)      roda scripts/verificar_volume.py --casos srag_2024_csv,srag_2024_sqlite,sisagua_tratamento_parquet,sisagua_mensal_basicos_parquet,sisagua_mensal_basicos_sqlite,enani_sqlite,vigimed_reacoes_sqlite,sih_sp_mes ;;
           esac
+          exit $status
+
+      # Roda mesmo se o passo acima foi cancelado (limite de tempo) ou morto
+      # (memória). O resumo vem do log, e não do fim do script: se a camada não
+      # terminou, entram as falhas parciais, as fontes sem "fim" e uma linha
+      # FALHA dizendo que a camada foi interrompida.
+      - name: Resumo
+        if: always()
+        env:
+          RESULTADO: ${{ steps.verificar.outcome }}
+          CAMADA: ${{ matrix.camada }}
+          FATIA: ${{ matrix.fatia }}
+        run: |
+          touch saida.log
           {
-            echo "### ${{ matrix.camada }}"
+            echo "### ${CAMADA} ${FATIA}"
             grep -E "^([0-9]+ (fontes|casos|corpos)|FALHA|PROBLEMA|RECUSA|AVISO|2a )" saida.log | sed 's/^/    /' || true
+            if [ "$RESULTADO" != "success" ]; then
+              awk '
+                /^\[parcial\] /{p=substr($0,11); if(!(p in vistoP)){vistoP[p]=1; ordem[++n]=p}; next}
+                {final[$0]=1}
+                END{for(i=1;i<=n;i++) if(!(ordem[i] in final)) print "[parcial] " ordem[i]}
+              ' saida.log | sed 's/^/    /'
+              awk '/^inicio /{em[$2]=1} /^fim /{delete em[$2]} END{for(k in em) print "[sem fim] " k}' saida.log | sed 's/^/    /'
+              if [ "$RESULTADO" = "cancelled" ]; then
+                echo "    FALHA a camada ${CAMADA} ${FATIA} foi interrompida antes do fim (limite de tempo do job); o resumo é parcial"
+              elif ! grep -qE "^(FALHA|PROBLEMA)" saida.log; then
+                echo "    FALHA a camada ${CAMADA} ${FATIA} terminou com erro sem linha de falha (memória ou queda do runner); ver saida.log"
+              fi
+            fi
           } > resumo.md
           cat resumo.md >> "$GITHUB_STEP_SUMMARY"
-          exit $status
 
       # Se o kernel matou o processo por falta de memória, o registro fica aqui.
       - name: Diagnóstico do runner
@@ -124,7 +178,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: verificacao-${{ matrix.camada }}
+          name: verificacao-${{ matrix.camada }}-${{ strategy.job-index }}
           path: |
             reports/verificacao_*.json
             reports/verificacao_interface/

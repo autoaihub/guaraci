@@ -32,6 +32,8 @@ from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
 from guaraci.hosted.availability import SourceAvailability
 from guaraci.hosted.captcha import CaptchaError, CaptchaService
+from guaraci.hosted.estimates import EstimateRefresher, EstimateStore, parse_window
+from guaraci.hosted.origin_health import OriginHealth
 from guaraci.hosted.db import Database
 from guaraci.hosted.google import GoogleAuth, GoogleError
 from guaraci.hosted.ratelimit import RateLimiter
@@ -145,6 +147,11 @@ class HostedRuntime:
         self._janitor: Optional[threading.Thread] = None
         self._prober: Optional[threading.Thread] = None
         self.availability = SourceAvailability({})
+        self.origin_health = OriginHealth({})
+        self.estimates = EstimateStore(settings.db_path.parent / "source_estimates.json")
+        self.estimate_refresher: Optional[EstimateRefresher] = None
+        self._health_thread: Optional[threading.Thread] = None
+        self._estimate_thread: Optional[threading.Thread] = None
         root = settings.output_root.resolve() if settings.output_root else None
         self._root_patterns: List[re.Pattern[str]] = []
         if root is not None:
@@ -344,6 +351,46 @@ class HostedRuntime:
 
         self._prober = threading.Thread(target=loop, name="guaraci-origens", daemon=True)
         self._prober.start()
+
+    def start_http_probe(self) -> None:
+        interval = self.settings.http_probe_seconds
+        if self._health_thread is not None or interval <= 0 or not self.origin_health.hosts:
+            return
+        def loop() -> None:
+            # Primeira rodada depois de um respiro, para o serviço subir sem concorrência.
+            if self._stop.wait(30):
+                return
+            while True:
+                try:
+                    self.origin_health.probe_once()
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(f"Sonda das origens HTTP falhou: {exc}")
+                if self._stop.wait(interval):
+                    return
+
+        self._health_thread = threading.Thread(target=loop, name="guaraci-saude-origens", daemon=True)
+        self._health_thread.start()
+
+    def start_estimates(self, refresher: EstimateRefresher) -> None:
+        if self._estimate_thread is not None:
+            return
+        self.estimate_refresher = refresher
+
+        def loop() -> None:
+            if self._stop.wait(120):
+                return
+            while True:
+                try:
+                    done = refresher.run_once()
+                    if done:
+                        logger.info(f"Estimativas pré-calculadas: {done} fonte(s) atualizada(s).")
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(f"Estimativas pré-calculadas falharam: {exc}")
+                if self._stop.wait(900):
+                    return
+
+        self._estimate_thread = threading.Thread(target=loop, name="guaraci-estimativas", daemon=True)
+        self._estimate_thread.start()
 
     def stop(self) -> None:
         self._stop.set()
@@ -789,6 +836,8 @@ class HostedRuntime:
                     for source in rt.availability.source_hosts
                     if rt.availability.for_source(source) is not None
                 ),
+                "http": rt.origin_health.snapshot(),
+                "http_probe_seconds": rt.settings.http_probe_seconds,
             }
 
         @router.get("/admin/errors")
@@ -888,9 +937,12 @@ def install(
     job_service: DownloadJobService,
     settings: HostedSettings,
     source_hosts: Optional[Dict[str, str]] = None,
+    http_probe_urls: Optional[Dict[str, str]] = None,
+    estimate_hooks: Optional[Dict[str, Any]] = None,
 ) -> HostedRuntime:
     runtime = HostedRuntime(settings, job_service)
     runtime.availability = SourceAvailability(source_hosts or {})
+    runtime.origin_health = OriginHealth(http_probe_urls or {}, sleep=runtime._stop.wait)
     job_service.error_hook = runtime._job_error
     app.middleware("http")(runtime.middleware)
     app.include_router(runtime.router())
@@ -900,4 +952,22 @@ def install(
         )
     runtime.start_janitor()
     runtime.start_origin_probe()
+    runtime.start_http_probe()
+    if settings.estimate_precompute and estimate_hooks:
+        runtime.start_estimates(
+            EstimateRefresher(
+                runtime.estimates,
+                window=parse_window(settings.estimate_window),
+                max_age_seconds=settings.estimate_max_age_days * 86400,
+                spacing=settings.estimate_spacing_seconds,
+                is_unavailable=lambda source: runtime.availability.for_source(source) is not None,
+                is_busy=lambda: any(
+                    job.status in {"running", "cancel_requested"}
+                    for job in runtime.jobs.list_jobs(limit=1000)
+                ),
+                sleep=runtime._stop.wait,
+                stopped=runtime._stop.is_set,
+                **estimate_hooks,
+            )
+        )
     return runtime

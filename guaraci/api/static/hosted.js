@@ -70,6 +70,17 @@ Object.assign(I18N.pt, {
   adm_tab_jobs: "Coletas",
   adm_tab_events: "Eventos",
   adm_tab_errors: "Falhas",
+  adm_tab_origins: "Origens",
+  adm_org_http: "Origens HTTP (histórico das últimas sondas)",
+  adm_org_ftp: "Servidores FTP (porta 21)",
+  adm_org_off: "A sonda das origens HTTP está desligada (GUARACI_HTTP_PROBE_SECONDS=0).",
+  adm_org_host: "Servidor",
+  adm_org_status: "Estado",
+  adm_org_since: "Desde",
+  adm_org_median: "Mediana (ms)",
+  adm_org_sources: "Fontes",
+  adm_org_history: "Últimas sondas (ms)",
+  adm_org_error: "Último erro",
   adm_k_errors: "Falhas registradas",
   adm_err_filter: "Categoria",
   adm_err_summary: "Falhas por categoria e fonte",
@@ -239,6 +250,17 @@ Object.assign(I18N.en, {
   adm_tab_jobs: "Downloads",
   adm_tab_events: "Events",
   adm_tab_errors: "Failures",
+  adm_tab_origins: "Sources",
+  adm_org_http: "HTTP sources (recent probe history)",
+  adm_org_ftp: "FTP servers (port 21)",
+  adm_org_off: "The HTTP source probe is off (GUARACI_HTTP_PROBE_SECONDS=0).",
+  adm_org_host: "Server",
+  adm_org_status: "State",
+  adm_org_since: "Since",
+  adm_org_median: "Median (ms)",
+  adm_org_sources: "Sources",
+  adm_org_history: "Last probes (ms)",
+  adm_org_error: "Last error",
   adm_k_errors: "Recorded failures",
   adm_err_filter: "Category",
   adm_err_summary: "Failures by category and source",
@@ -922,7 +944,7 @@ function renderAdmin() {
   });
   adminState.seq += 1;
   setAdminBody(h("div", { class: "adm-empty", text: t("loading") }));
-  const run = { overview: adminOverview, users: adminUsers, jobs: adminJobs, events: adminEvents, errors: adminErrors }[adminState.tab];
+  const run = { overview: adminOverview, users: adminUsers, jobs: adminJobs, events: adminEvents, errors: adminErrors, origins: adminOrigins }[adminState.tab];
   if (run) run(adminState.seq);
 }
 
@@ -1348,6 +1370,46 @@ async function adminErrors(seq) {
   );
   const selected = items.find((item) => item.id === adminState.errorId);
   if (selected) showTrace(selected);
+}
+
+/* --- origens --- */
+async function adminOrigins(seq) {
+  const data = await adminGet("/admin/origins");
+  if (stale(seq)) return;
+  if (!data) {
+    setAdminBody(h("div", { class: "adm-empty", text: t("adm_load_fail") }));
+    return;
+  }
+  const http = data.http || {};
+  const httpHosts = Object.keys(http).sort();
+  const httpRows = httpHosts.length === 0 ? [emptyRow(7, "adm_no_rows")] : httpHosts.map((host) => {
+    const row = http[host];
+    const history = (row.history || []).map((s) => s.status + (s.ms === null ? "" : " " + s.ms)).join(" | ");
+    return h("tr", null,
+      h("td", { class: "c-id", text: host }),
+      h("td", { text: String(row.status) }),
+      h("td", { class: "c-when", text: fmtDate(new Date(row.since * 1000).toISOString()) }),
+      h("td", { class: "c-num", text: row.median_ms === null || row.median_ms === undefined ? "--" : fmtInt(row.median_ms) }),
+      h("td", { class: "c-num", text: fmtInt((row.sources || []).length) }),
+      h("td", { text: history || "--" }),
+      h("td", { text: (row.history || []).slice(-1).map((s) => s.error || "").join("") || "--" })
+    );
+  });
+  const ftp = data.hosts || {};
+  const ftpHosts = Object.keys(ftp).sort();
+  const ftpRows = ftpHosts.length === 0 ? [emptyRow(4, "adm_no_rows")] : ftpHosts.map((host) => h("tr", null,
+    h("td", { class: "c-id", text: host }),
+    h("td", { text: ftp[host].ok ? "ok" : "fora" }),
+    h("td", { class: "c-when", text: fmtDate(new Date(ftp[host].since * 1000).toISOString()) }),
+    h("td", { text: ftp[host].error || "--" })
+  ));
+  setAdminBody(
+    data.http_probe_seconds > 0 ? null : h("div", { class: "adm-empty", text: t("adm_org_off") }),
+    h("div", { class: "adm-h", text: t("adm_org_http") }),
+    tableOf(["adm_org_host", "adm_org_status", "adm_org_since", h("th", { scope: "col", class: "c-num", text: t("adm_org_median") }), h("th", { scope: "col", class: "c-num", text: t("adm_org_sources") }), "adm_org_history", "adm_org_error"], httpRows),
+    h("div", { class: "adm-h", text: t("adm_org_ftp") }),
+    tableOf(["adm_org_host", "adm_org_status", "adm_org_since", "adm_org_error"], ftpRows)
+  );
 }
 
 async function adminEvents(seq) {
