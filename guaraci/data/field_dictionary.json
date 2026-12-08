@@ -1667,6 +1667,56 @@
     "rows_sampled": 20,
     "status": "ok"
   },
+  "chirps_v3_diario": {
+    "fields": [
+      "date",
+      "year",
+      "month",
+      "day",
+      "latitude",
+      "longitude",
+      "precipitation"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "latitude",
+      "longitude",
+      "start_date",
+      "end_date",
+      "disaggregation",
+      "keep_raw",
+      "timeout",
+      "api_base_url"
+    ],
+    "note": "Real run for Sao Paulo, 2024-01-01 to 2024-01-04, precipitation in mm per day. No personal identifier.",
+    "rows_sampled": 4,
+    "status": "ok"
+  },
+  "chirps_v3_mensal": {
+    "fields": [
+      "year",
+      "month",
+      "days_in_month",
+      "latitude",
+      "longitude",
+      "precipitation"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "latitude",
+      "longitude",
+      "start_date",
+      "end_date",
+      "keep_raw",
+      "timeout",
+      "api_base_url"
+    ],
+    "note": "Real run for Sao Paulo, 2024-01 to 2024-03, precipitation in mm per month. No personal identifier.",
+    "rows_sampled": 3,
+    "status": "ok"
+  },
   "cid10_datasus": {
     "filters": [
       "output_dir",
@@ -3781,6 +3831,35 @@
     ],
     "note": "Live collection on 2026-09-24. One zip with 26 banks: data_crianca_calib_anon (741 columns) plus 25 imputed copies data_bioq_calib_anon_* (741 columns), all with 14558 children; see the source's imputation technical note before pooling them. 223 MB compressed, about 2.7 GB open. Field list is the union of both layouts.",
     "rows_sampled": 14558,
+    "status": "ok"
+  },
+  "era5_ponto": {
+    "fields": [
+      "time",
+      "year",
+      "month",
+      "day",
+      "hour",
+      "latitude",
+      "longitude",
+      "2m_temperature",
+      "2m_dewpoint_temperature"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "latitude",
+      "longitude",
+      "start_date",
+      "end_date",
+      "variables",
+      "step_hours",
+      "keep_raw",
+      "timeout",
+      "api_base_url"
+    ],
+    "note": "Real run for Sao Paulo, 2024-06-01, 12 h step, two variables; one column per requested variable, in the original units. Needs the clima extra (numcodecs). No personal identifier.",
+    "rows_sampled": 2,
     "status": "ok"
   },
   "esavi": {
@@ -7840,6 +7919,33 @@
     ],
     "note": "21 columns in the measured cut (goal, target, indicator, series, seriesDescription, geoAreaCode, geoAreaName, ano, time_detail, timeCoverage, value, valueType, lowerBound, upperBound, basePeriod, source, footnotes, attr_* and dim_*); the attr_* and dim_* columns depend on the series. Real run of the default set (7 series of SDG 3, 2018 to 2020): 124 rows. No personal identifier. Registered without live field sampling, so the column names are not all listed here.",
     "status": "empty"
+  },
+  "openaq_arquivo": {
+    "fields": [
+      "location_id",
+      "sensors_id",
+      "location",
+      "datetime",
+      "lat",
+      "lon",
+      "parameter",
+      "units",
+      "value"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "location_ids",
+      "start_date",
+      "end_date",
+      "parameters",
+      "keep_raw",
+      "timeout",
+      "api_base_url"
+    ],
+    "note": "Real run for station 5243, 2017-07-01 to 2017-07-02. Stations and sensors only, no personal identifier.",
+    "rows_sampled": 230,
+    "status": "ok"
   },
   "outros_temas_ced": {
     "fields": [

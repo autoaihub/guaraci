@@ -38,7 +38,8 @@
     "Tabelas de referência · códigos oficiais": "Tablas de referencia · códigos oficiales",
     "Estados · Goiás": "Cobertura estatal · Goiás",
     "Câncer · IARC": "Cáncer · IARC",
-    "Comparação internacional · Brasil e Cabo Verde": "Comparación internacional · Brasil y Cabo Verde"
+    "Comparação internacional · Brasil e Cabo Verde": "Comparación internacional · Brasil y Cabo Verde",
+    "Clima em grade e qualidade do ar": "Clima en cuadrícula y calidad del aire"
   },
   "maintainers": {
     "Ministério da Saúde (DATASUS)": "Ministerio de Salud (DATASUS)",
@@ -104,6 +105,9 @@
     "INE Cabo Verde, Instituto Nacional de Estatística": "INE Cabo Verde, Instituto Nacional de Estadística",
     "OMS, Organização Mundial da Saúde": "OMS, Organización Mundial de la Salud",
     "Banco Mundial": "Banco Mundial",
-    "ONU, Divisão de Estatística": "ONU, División de Estadística"
+    "ONU, Divisão de Estatística": "ONU, División de Estadística",
+    "ECMWF e Copernicus, Serviço de Mudanças Climáticas (C3S)": "ECMWF y Servicio de Cambio Climático de Copernicus (C3S)",
+    "CHC, Climate Hazards Center (UC Santa Barbara)": "CHC, Climate Hazards Center (UC Santa Barbara)",
+    "OpenAQ": "OpenAQ"
   }
 }

@@ -105,10 +105,14 @@ COVITEL = "Projeto Covitel, Vital Strategies, Ministério da Saúde e Ufpel"
 INEP = "INEP, Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira"
 # Leva 8 (registro em dezembro/2026)
 G_INT = "Comparação internacional · Brasil e Cabo Verde"
+G_GRD = "Clima em grade e qualidade do ar"
 INE_CV = "INE Cabo Verde, Instituto Nacional de Estatística"
 OMS = "OMS, Organização Mundial da Saúde"
 BM = "Banco Mundial"
 ONU = "ONU, Divisão de Estatística"
+ECMWF = "ECMWF e Copernicus, Serviço de Mudanças Climáticas (C3S)"
+CHC = "CHC, Climate Hazards Center (UC Santa Barbara)"
+OPENAQ = "OpenAQ"
 
 # key → (nome exibição, descrição, grupo, mantenedor, área)
 CURATED = {
@@ -541,6 +545,10 @@ CURATED = {
     "oms_gho": ("OMS · Global Health Observatory", "Indicadores de saúde por país (expectativa de vida, mortalidade infantil, neonatal e materna, cobertura de vacinas, tuberculose e malária), para Brasil e Cabo Verde por padrão", G_INT, OMS, "saude"),
     "banco_mundial_wdi": ("Banco Mundial · WDI", "Indicadores de população, saúde e renda dos World Development Indicators, para Brasil e Cabo Verde por padrão, desde 1960", G_INT, BM, "pop"),
     "onu_ods": ("ONU · Indicadores dos ODS, saúde", "Séries do Objetivo 3 dos ODS (mortalidade materna, de menores de 5 anos e neonatal, partos assistidos, tuberculose, HIV e DTP3), por país e dimensão, para Brasil e Cabo Verde por padrão", G_INT, ONU, "saude"),
+    "era5_ponto": ("ERA5 · série horária de um ponto", "Série horária do ERA5 (reanálise do ECMWF/Copernicus) de um ponto da grade de 0,25°: temperatura, ponto de orvalho, precipitação, vento, pressão, nebulosidade e radiação, desde 1940", G_GRD, ECMWF, "clima"),
+    "chirps_v3_diario": ("CHIRPS v3 · precipitação diária", "Precipitação diária de um ponto, em grade de 0,05° (60°S a 60°N), desde 1981; o CHC deriva o diário do total por pêntada e recomenda pêntada ou mês quando a análise permitir", G_GRD, CHC, "clima"),
+    "chirps_v3_mensal": ("CHIRPS v3 · precipitação mensal", "Precipitação mensal de um ponto, em grade de 0,05° (60°S a 60°N), desde 1981", G_GRD, CHC, "clima"),
+    "openaq_arquivo": ("OpenAQ · medições horárias", "Medições horárias de poluentes (PM2,5, PM10, O3, NO2, SO2 e CO) de estações escolhidas pelo código, do arquivo público do OpenAQ", G_GRD, OPENAQ, "clima"),
 }
 
 MODE_LABEL = {
@@ -601,6 +609,9 @@ MODE_LABEL = {
     "covitel files": "Microdados do Covitel",
     "cetic files": "Microdados do Cetic.br (NIC.br)",
     "api internacional": "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU",
+    "chirps geotiff": "GeoTIFF do CHIRPS (Climate Hazards Center)",
+    "era5 zarr": "Zarr do ARCO-ERA5 (Google Cloud)",
+    "openaq s3": "Arquivo público do OpenAQ (S3)",
 }
 
 CADENCE_PT = {
@@ -677,6 +688,9 @@ MODE_I18N = {
         "Microdados do Covitel": "Covitel microdata",
         "Microdados do Cetic.br (NIC.br)": "Cetic.br microdata (NIC.br)",
         "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU": "INE Cabo Verde, WHO, World Bank and UN APIs",
+        "GeoTIFF do CHIRPS (Climate Hazards Center)": "CHIRPS GeoTIFF (Climate Hazards Center)",
+        "Zarr do ARCO-ERA5 (Google Cloud)": "ARCO-ERA5 Zarr (Google Cloud)",
+        "Arquivo público do OpenAQ (S3)": "OpenAQ public archive (S3)",
         "API IBGE SIDRA": "IBGE SIDRA API",
         "API NASA POWER": "NASA POWER API",
         "API NASA GPM": "NASA GPM API",
@@ -733,6 +747,9 @@ MODE_I18N = {
         "Microdados do Covitel": "Microdatos de Covitel",
         "Microdados do Cetic.br (NIC.br)": "Microdatos de Cetic.br (NIC.br)",
         "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU": "APIs del INE Cabo Verde, OMS, Banco Mundial y ONU",
+        "GeoTIFF do CHIRPS (Climate Hazards Center)": "GeoTIFF de CHIRPS (Climate Hazards Center)",
+        "Zarr do ARCO-ERA5 (Google Cloud)": "Zarr de ARCO-ERA5 (Google Cloud)",
+        "Arquivo público do OpenAQ (S3)": "Archivo público de OpenAQ (S3)",
         "API IBGE SIDRA": "API IBGE SIDRA",
         "API NASA POWER": "API NASA POWER",
         "API NASA GPM": "API NASA GPM",

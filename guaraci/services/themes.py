@@ -568,6 +568,10 @@ _EXPLICIT: Mapping[str, Tuple[str, ...]] = {
     "oms_gho": ("internacional", "mortalidade", "materno_infantil", "imunizacao"),
     "banco_mundial_wdi": ("internacional", "socioeconomico"),
     "onu_ods": ("internacional", "mortalidade", "materno_infantil", "imunizacao"),
+    "era5_ponto": ("ambiente_clima",),
+    "chirps_v3_diario": ("ambiente_clima",),
+    "chirps_v3_mensal": ("ambiente_clima",),
+    "openaq_arquivo": ("qualidade_ar",),
 }
 
 

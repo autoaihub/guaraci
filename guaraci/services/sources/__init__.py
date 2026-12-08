@@ -16,6 +16,7 @@ from guaraci.services.sources import (
     cetesb,
     ckan_estaduais,
     ckan_federal,
+    clima_grade,
     datasus_ftp,
     datasus_curated,
     estaduais,
@@ -100,4 +101,5 @@ def build_default_sources() -> List[DownloadSource]:
         *trabalho_educacao.build_sources(),
         *saude_leva7.build_sources(),
         *internacional.build_sources(),
+        *clima_grade.build_sources(),
     ]

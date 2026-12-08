@@ -384,5 +384,9 @@
   "ine_cv_indicadores": {"n": "INE Cabo Verde · indicators", "d": "National indicators of Cabo Verde's National Statistics Institute (population, prices, tourism, accounts and others), with value, unit, year and period, since 1990"},
   "oms_gho": {"n": "WHO · Global Health Observatory", "d": "Health indicators by country (life expectancy, infant, neonatal and maternal mortality, vaccine coverage, tuberculosis and malaria), for Brazil and Cabo Verde by default"},
   "banco_mundial_wdi": {"n": "World Bank · WDI", "d": "Population, health and income indicators from the World Development Indicators, for Brazil and Cabo Verde by default, since 1960"},
-  "onu_ods": {"n": "UN · SDG indicators, health", "d": "Series of SDG 3 (maternal, under-5 and neonatal mortality, assisted births, tuberculosis, HIV and DTP3), by country and dimension, for Brazil and Cabo Verde by default"}
+  "onu_ods": {"n": "UN · SDG indicators, health", "d": "Series of SDG 3 (maternal, under-5 and neonatal mortality, assisted births, tuberculosis, HIV and DTP3), by country and dimension, for Brazil and Cabo Verde by default"},
+  "era5_ponto": {"n": "ERA5 · hourly series for one point", "d": "Hourly ERA5 series (ECMWF/Copernicus reanalysis) for one point of the 0.25° grid: temperature, dew point, precipitation, wind, pressure, cloud cover and radiation, since 1940"},
+  "chirps_v3_diario": {"n": "CHIRPS v3 · daily precipitation", "d": "Daily precipitation for one point, on a 0.05° grid (60°S to 60°N), since 1981; the CHC derives the daily product from the pentad total and recommends the pentad or the month when the analysis allows"},
+  "chirps_v3_mensal": {"n": "CHIRPS v3 · monthly precipitation", "d": "Monthly precipitation for one point, on a 0.05° grid (60°S to 60°N), since 1981"},
+  "openaq_arquivo": {"n": "OpenAQ · hourly measurements", "d": "Hourly pollutant measurements (PM2.5, PM10, O3, NO2, SO2 and CO) from stations chosen by id, from the OpenAQ public archive"}
 }

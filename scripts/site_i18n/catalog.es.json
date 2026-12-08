@@ -384,5 +384,9 @@
   "ine_cv_indicadores": {"d": "Indicadores nacionales del Instituto Nacional de Estadística de Cabo Verde (población, precios, turismo, cuentas y otros), con valor, unidad, año y período, desde 1990"},
   "oms_gho": {"d": "Indicadores de salud por país (esperanza de vida, mortalidad infantil, neonatal y materna, cobertura de vacunas, tuberculosis y malaria), para Brasil y Cabo Verde por defecto"},
   "banco_mundial_wdi": {"d": "Indicadores de población, salud e ingresos de los World Development Indicators, para Brasil y Cabo Verde por defecto, desde 1960"},
-  "onu_ods": {"n": "ONU · Indicadores de los ODS, salud", "d": "Series del ODS 3 (mortalidad materna, de menores de 5 años y neonatal, partos asistidos, tuberculosis, VIH y DTP3), por país y dimensión, para Brasil y Cabo Verde por defecto"}
+  "onu_ods": {"n": "ONU · Indicadores de los ODS, salud", "d": "Series del ODS 3 (mortalidad materna, de menores de 5 años y neonatal, partos asistidos, tuberculosis, VIH y DTP3), por país y dimensión, para Brasil y Cabo Verde por defecto"},
+  "era5_ponto": {"n": "ERA5 · serie horaria de un punto", "d": "Serie horaria del ERA5 (reanálisis del ECMWF/Copernicus) de un punto de la cuadrícula de 0,25°: temperatura, punto de rocío, precipitación, viento, presión, nubosidad y radiación, desde 1940"},
+  "chirps_v3_diario": {"n": "CHIRPS v3 · precipitación diaria", "d": "Precipitación diaria de un punto, en cuadrícula de 0,05° (60°S a 60°N), desde 1981; el CHC deriva el diario del total por pentada y recomienda pentada o mes cuando el análisis lo permita"},
+  "chirps_v3_mensal": {"n": "CHIRPS v3 · precipitación mensual", "d": "Precipitación mensual de un punto, en cuadrícula de 0,05° (60°S a 60°N), desde 1981"},
+  "openaq_arquivo": {"n": "OpenAQ · mediciones horarias", "d": "Mediciones horarias de contaminantes (PM2,5, PM10, O3, NO2, SO2 y CO) de estaciones elegidas por código, del archivo público de OpenAQ"}
 }

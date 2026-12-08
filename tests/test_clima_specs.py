@@ -52,9 +52,10 @@ def test_validacao_aceita_texto_de_formulario_e_recusa_parametro_desconhecido() 
         )
 
 
-def test_nomes_nao_colidem_com_o_registro_atual() -> None:
-    existentes = {d.source for d in DownloadService().list_sources()}
-    assert not existentes.intersection(KEYS)
+def test_as_quatro_chaves_estao_no_catalogo() -> None:
+    existentes = [d.source for d in DownloadService().list_sources()]
+    assert set(KEYS) <= set(existentes)
+    assert len(existentes) == len(set(existentes))
 
 
 def test_sem_numcodecs_a_mensagem_pede_o_extra(tmp_path: Path, monkeypatch) -> None:

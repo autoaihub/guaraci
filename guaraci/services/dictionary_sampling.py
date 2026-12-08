@@ -135,7 +135,7 @@ FTP_LEGACY_SOURCES = frozenset(
         # Leva 8 (registro em dezembro/2026): transportes próprios, preenchidos à mão no dicionário. As
         # fontes por ponto ou estação também ficam aqui, porque o amostrador genérico não as recorta.
         "ine_cv_indicadores", "oms_gho", "banco_mundial_wdi",
-        "onu_ods",
+        "onu_ods", "era5_ponto", "chirps_v3_diario", "chirps_v3_mensal", "openaq_arquivo",
     }
 )
 

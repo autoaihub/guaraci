@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added: clima em grade
+Entram 4 fontes novas, com coletor, testes e registro no catálogo do site. O catálogo passa a 390 entradas e 378 bases distintas.
+- **Clima em grade (4).** Série horária do ERA5 (reanálise do ECMWF/Copernicus) de um ponto, desde 1940, que exige o extra `clima` (`numcodecs`), precipitação diária e mensal de um ponto do CHIRPS v3, desde 1981, e medições horárias de poluentes de estações do arquivo público do OpenAQ (CC BY 4.0, com as condições de cada provedor). As quatro pedem latitude e longitude ou o código das estações.
+- Cadência: CHIRPS mensal, e ERA5 e OpenAQ de cadência irregular. As quatro ficam fora da varredura automática, por exigirem ponto ou estação.
+- Dicionário de campos: os nomes de coluna entram onde a execução real os registrou, nas quatro. Sem selo de volume.
+- O teste de colisão de nomes de `tests/test_clima_specs.py` passa a conferir que as quatro chaves estão no catálogo, sem repetição.
+
 ### Added: comparação internacional
 Entram 4 fontes novas, com coletor, testes e registro no catálogo do site. O catálogo passa a 386 entradas e 374 bases distintas, com um tema novo (comparação internacional).
 - **Comparação internacional (4).** Indicadores nacionais do INE de Cabo Verde (59 indicadores, desde 1990), do Global Health Observatory da OMS, dos World Development Indicators do Banco Mundial (CC BY 4.0) e do Objetivo 3 dos ODS da ONU, com Brasil e Cabo Verde por padrão. São agregados por país, sem dado pessoal.

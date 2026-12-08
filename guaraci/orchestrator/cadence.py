@@ -289,10 +289,19 @@ _LEVA_8: Dict[str, tuple] = {
     "oms_gho": (Kind.SNAPSHOT, Cadence.ANNUAL, None, None),
     "banco_mundial_wdi": (Kind.SNAPSHOT, Cadence.ANNUAL, 1960, None),
     "onu_ods": (Kind.SNAPSHOT, Cadence.ANNUAL, 2000, None),
+    "era5_ponto": (Kind.API_POINT, Cadence.IRREGULAR, 1940, None),
+    "chirps_v3_diario": (Kind.API_POINT, Cadence.MONTHLY, 1981, None),
+    "chirps_v3_mensal": (Kind.API_POINT, Cadence.MONTHLY, 1981, None),
+    "openaq_arquivo": (Kind.API_POINT, Cadence.IRREGULAR, None, None),
 }
 
 # Chaves da leva 8 de coleta sob pedido: o motivo vai na nota do perfil.
-_LEVA_8_SOB_PEDIDO: Dict[str, str] = {}
+_LEVA_8_SOB_PEDIDO: Dict[str, str] = {
+    "era5_ponto": "needs latitude and longitude, each block reads the whole globe - collect on demand, not swept",
+    "chirps_v3_diario": "needs latitude and longitude - collect on demand, not swept",
+    "chirps_v3_mensal": "needs latitude and longitude - collect on demand, not swept",
+    "openaq_arquivo": "needs location_ids, the public archive has no station index - collect on demand, not swept",
+}
 
 # Edit here to re-tune how often a source is re-checked for new data.
 # SISAGUA bulk-file sources publish (at most) monthly/semestral batches on
