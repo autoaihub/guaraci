@@ -342,6 +342,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fontes", default="")
     parser.add_argument("--excluir", default="")
+    parser.add_argument("--fatia", default="1/1", help="i/n: roda só a i-ésima de n fatias das fontes")
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--promover", action="store_true")
     parser.add_argument("--forcar", default="", help="com --promover: fontes cujo dicionário é substituído")
@@ -357,18 +358,27 @@ def main() -> int:
         fontes = [f for f in fontes if f in set(args.fontes.split(","))]
     if args.excluir:
         fontes = [f for f in fontes if f not in set(args.excluir.split(","))]
+    fontes = vr.aplica_fatia(fontes, args.fatia)
     dicionario = json.loads(DICIONARIO.read_text(encoding="utf-8"))
     base = vr.pasta_temporaria("guaraci_conteudo_")
 
     def um(s: str) -> Tuple[str, Dict[str, Any]]:
+        t0 = time.monotonic()
+        print(f"inicio {s}", flush=True)
         try:
-            return s, confere_fonte(service, s, base, dicionario)
+            resultado = confere_fonte(service, s, base, dicionario)
         except Exception as exc:  # noqa: BLE001
-            return s, {"problemas": [f"verificador quebrou: {type(exc).__name__}: {str(exc)[:300]}"], "avisos": []}
+            resultado = {"problemas": [f"verificador quebrou: {type(exc).__name__}: {str(exc)[:300]}"], "avisos": []}
         finally:
+            print(f"fim {s} {time.monotonic() - t0:.0f}s", flush=True)
             # O resultado já está em memória; sem isto o runner do GitHub
             # (14 GB de disco) esgota antes do fim das 124 fontes.
             shutil.rmtree(base / s, ignore_errors=True)
+        # Problema sai na hora (mesmo texto do resumo final): se a camada for morta
+        # antes do fim, o relatório ainda tem o que já se achou.
+        for problema in resultado.get("problemas", []):
+            print(f"[parcial] PROBLEMA {s:<45} {problema}", flush=True)
+        return s, resultado
 
     t0 = time.monotonic()
     ALCANCE.sondar()
