@@ -19,6 +19,7 @@ from guaraci.hosted.db import Database
 KINDS = {
     "visit",
     "signup",
+    "signup_blocked",
     "login_ok",
     "login_fail",
     "lockout",

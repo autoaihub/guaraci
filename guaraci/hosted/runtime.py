@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
 from guaraci.hosted.availability import SourceAvailability
+from guaraci.hosted.captcha import CaptchaError, CaptchaService
 from guaraci.hosted.db import Database
 from guaraci.hosted.google import GoogleAuth, GoogleError
 from guaraci.hosted.ratelimit import RateLimiter
@@ -53,6 +54,7 @@ _PUBLIC_EXACT = {
     "/privacidade",
     "/auth/login",
     "/auth/signup",
+    "/auth/challenge",
     "/auth/logout",
     "/auth/me",
     "/auth/google/start",
@@ -85,6 +87,11 @@ class SignupRequest(BaseModel):
     purpose: str = Field(default="", max_length=2000)
     password: str = Field(max_length=256)
     consent: bool = False
+    # Desafio do cadastro: token e número achado pelo navegador (ver captcha.py).
+    captcha_token: str = Field(default="", max_length=1000)
+    captcha_number: Optional[int] = None
+    # Campo-armadilha, escondido na tela: pessoa deixa vazio, script preenche.
+    website: str = Field(default="", max_length=200)
 
 
 class LoginRequest(BaseModel):
@@ -119,6 +126,11 @@ class HostedRuntime:
         self.tracker = Tracker(self.db)
         self.limiter = RateLimiter()
         self.signer = LinkSigner(settings.secret_key)
+        self.captcha = (
+            CaptchaService(settings.secret_key, max_number=settings.captcha_max_number)
+            if settings.captcha
+            else None
+        )
         self.cookie_name = "__Host-guaraci" if settings.cookie_secure else "guaraci_session"
         self.google_cookie = "__Host-guaraci-g" if settings.cookie_secure else "guaraci_g"
         self.google: Optional[GoogleAuth] = None
@@ -448,10 +460,31 @@ class HostedRuntime:
         router = APIRouter()
         rt = self
 
+        @router.get("/auth/challenge")
+        def challenge(request: Request) -> Response:
+            if rt.captcha is None:
+                body: Dict[str, Any] = {"enabled": False}
+            else:
+                wait = rt.limiter.hit("challenge", rt.client_ip(request) or "?", capacity=60, period=3600)
+                if wait:
+                    return rt._too_many(wait)
+                body = rt.captcha.issue()
+            return rt._headers(JSONResponse(body, headers={"Cache-Control": "no-store"}))
+
         @router.post("/auth/signup", status_code=202)
         def signup(payload: SignupRequest, request: Request) -> Dict[str, str]:
             if rt.google is not None:
                 raise HTTPException(403, "Peça acesso pelo botão Entrar com Google.")
+            if payload.website.strip():
+                # Armadilha: responde como se tivesse dado certo e não cria nada.
+                rt.track(request, "signup_blocked", meta={"reason": "trap"})
+                return {"message": "Cadastro recebido."}
+            if rt.captcha is not None:
+                try:
+                    rt.captcha.verify(payload.captcha_token, payload.captcha_number)
+                except CaptchaError as exc:
+                    rt.track(request, "signup_blocked", meta={"reason": "captcha"})
+                    raise HTTPException(400, str(exc)) from exc
             if not payload.consent:
                 raise HTTPException(400, "É preciso aceitar a política de privacidade.")
             open_signup = rt.settings.open_signup

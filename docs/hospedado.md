@@ -20,6 +20,7 @@ A fila roda dentro do processo da API, por isso o serviço sobe com **um único 
 | Roubo de sessão | Cookie `__Host-` HttpOnly, Secure e SameSite=Lax; no banco fica só o SHA-256 do token; sessão vence após 12 h sem uso | `hosted/accounts.py`, `hosted/runtime.py` |
 | Requisição forjada (CSRF) | Token por sessão no cabeçalho `X-CSRF-Token` e conferência do `Origin` | `hosted/runtime.py` |
 | Excesso de requisições | Balde de fichas por IP (120/min), login (10/min), cadastro (5/h), estimativa (30/h) e coleta (30/h); corpo de POST limitado a 64 KB | `hosted/ratelimit.py`, `hosted/runtime.py` |
+| Cadastro em massa por script | Desafio próprio de prova de trabalho (SHA-256, estilo ALTCHA) com assinatura HMAC, validade de 15 min, tempo mínimo de 2 s e uso único, mais campo-armadilha escondido; desliga com `GUARACI_CAPTCHA=false` | `hosted/captcha.py`, `hosted/runtime.py` |
 | Servidor sobrecarregado | 2 coletas simultâneas no total, 1 por usuário, 3 ativas por usuário, 10 por dia, 40 na fila inteira; recusa nova coleta com menos de 5 GB livres | `services/job_policy.py` |
 | Coleta gigante | Estimativa de volume antes de enfileirar (recusa acima de 2 GB) e corte em execução por volume e por tempo (120 min) | `services/jobs.py` |
 | Acesso a arquivo alheio | Pasta de saída imposta pelo servidor por usuário e por coleta; job de outro usuário responde 404; link de download assinado com HMAC e sem travessia de pasta | `services/jobs.py`, `hosted/artifacts.py` |

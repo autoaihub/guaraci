@@ -89,6 +89,10 @@ class HostedSettings:
     # verificado) entra aprovado, sem esperar o administrador; cotas e limites
     # continuam valendo e o bloqueio é pelo painel.
     open_signup: bool = False
+    # Desafio próprio no cadastro por senha (prova de trabalho + campo-armadilha).
+    # ``captcha_max_number`` dá o custo: em média metade disso em hashes SHA-256.
+    captcha: bool = True
+    captcha_max_number: int = 20_000
     extra_public_paths: Tuple[str, ...] = field(default_factory=tuple)
 
     @property
@@ -140,6 +144,8 @@ class HostedSettings:
             google_client_id=_env("GUARACI_GOOGLE_CLIENT_ID"),
             google_client_secret=_env("GUARACI_GOOGLE_CLIENT_SECRET"),
             open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),
+            captcha=_env_bool("GUARACI_CAPTCHA", True),
+            captcha_max_number=_env_int("GUARACI_CAPTCHA_MAX_NUMBER", 20_000),
             preapproved_emails=tuple(
                 sorted(
                     {
