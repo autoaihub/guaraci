@@ -63,6 +63,12 @@ class SourceResponse(BaseModel):
     # Preenchido no modo hospedado quando o servidor de origem não responde:
     # reason (network_blocked | source_down), host, port, since.
     unavailable: Optional[Dict[str, Any]] = None
+    # Modo hospedado, origem HTTP: status (ok, lenta, fora, bloqueada), host,
+    # checked_at, since, ms. Só avisa; não bloqueia a coleta.
+    origin_health: Optional[Dict[str, Any]] = None
+    # Modo hospedado: estimativa pré-calculada com os parâmetros padrão
+    # (files, bytes, estimated_at em epoch).
+    estimate: Optional[Dict[str, Any]] = None
 
 
 class ThemeResponse(BaseModel):
@@ -273,6 +279,8 @@ def list_sources(
             supports_discovery=download_service.supports_discovery(item.source),
             same_as=item.same_as,
             unavailable=runtime.availability.for_source(item.source) if runtime is not None else None,
+            origin_health=runtime.origin_health.for_source(item.source) if runtime is not None else None,
+            estimate=runtime.estimates.get(item.source) if runtime is not None else None,
         )
         for item in items
     ]
@@ -514,7 +522,7 @@ def open_job_output(job_id: str) -> OpenOutputResponse:
 
 if HOSTED:
     from guaraci.hosted.runtime import install
-    from guaraci.services.origins import ftp_host
+    from guaraci.services.origins import ftp_host, http_probe_targets
 
     runtime = install(
         app,
@@ -524,5 +532,14 @@ if HOSTED:
             item.source: host
             for item in download_service.list_sources()
             if (host := ftp_host(item.mode))
+        },
+        http_probe_urls=http_probe_targets(
+            {item.source: item.mode for item in download_service.list_sources()}
+        ),
+        estimate_hooks={
+            "list_sources": lambda: [item.source for item in download_service.list_sources()],
+            "schema_of": download_service.get_source_schema,
+            "supports_discovery": download_service.supports_discovery,
+            "discover": download_service.discover,
         },
     )

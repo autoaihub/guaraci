@@ -72,6 +72,15 @@ const I18N = {
     unavailable_badge: "Indisponível agora",
     unavailable_network: "O servidor do Guaraci ainda não alcança o FTP de {host} (porta {port}). A liberação já foi pedida, e a base volta sozinha quando a porta abrir.",
     unavailable_source: "O servidor FTP {host} não está respondendo. O Guaraci testa de novo a cada poucos minutos, e a base volta sozinha.",
+    origin_slow: "A origem está respondendo mais devagar que o normal. A coleta pode demorar mais.",
+    origin_down: "A origem não respondeu na última verificação. A coleta pode falhar; tente de novo mais tarde.",
+    origin_blocked: "A origem recusou a última verificação do Guaraci (acesso bloqueado). A coleta pode falhar.",
+    origin_badge_slow: "Origem lenta",
+    origin_badge_down: "Origem sem resposta",
+    origin_badge_blocked: "Origem bloqueada",
+    estimate_cached: "Cerca de {docs} arquivos{size_and}, estimado em {date} com os filtros padrão.",
+    estimate_size_and: " e {size}",
+    estimate_cached_card: "~{docs} arquivos{size} · {date}",
     fam_datasus: "DATASUS: FTP oficial",
     fam_opendatasus: "OpenDataSUS: catálogo aberto",
     fam_ibge: "IBGE",
@@ -203,6 +212,15 @@ const I18N = {
     unavailable_badge: "Unavailable now",
     unavailable_network: "The Guaraci server cannot reach the {host} FTP yet (port {port}). The port has been requested, and the source comes back on its own once it opens.",
     unavailable_source: "The {host} FTP server is not responding. Guaraci checks again every few minutes, and the source comes back on its own.",
+    origin_slow: "The source is responding more slowly than usual. The download may take longer.",
+    origin_down: "The source did not respond at the last check. The download may fail; try again later.",
+    origin_blocked: "The source refused Guaraci's last check (access blocked). The download may fail.",
+    origin_badge_slow: "Source slow",
+    origin_badge_down: "Source not responding",
+    origin_badge_blocked: "Source blocked",
+    estimate_cached: "About {docs} files{size_and}, estimated on {date} with the default filters.",
+    estimate_size_and: " and {size}",
+    estimate_cached_card: "~{docs} files{size} · {date}",
     fam_datasus: "DATASUS: official FTP",
     fam_opendatasus: "OpenDataSUS: open catalog",
     fam_ibge: "IBGE",
@@ -720,6 +738,8 @@ function renderCatalogInto(el, query, clickable) {
         "<p>" + escapeHtml(item.source) + "</p>" +
         sameAsNote(item) +
         unavailableNote(item) +
+        originNote(item) +
+        estimateCardNote(item) +
         (themeChips ? "<span class='theme-chips'>" + themeChips + "</span>" : "");
       card.addEventListener("click", () => selectSource(item.source));
       grid.appendChild(card);
@@ -742,6 +762,47 @@ function unavailableNote(item) {
   if (!item.unavailable) return "";
   return "<span class='unavailable' title='" + escapeHtml(unavailableText(item)) + "'>" +
     escapeHtml(t("unavailable_badge")) + "</span>";
+}
+
+// Saúde da origem HTTP (modo hospedado): só avisa, a coleta segue liberada.
+const ORIGIN_WARN = { lenta: "slow", fora: "down", bloqueada: "blocked" };
+
+function originWarning(item) {
+  const info = item && item.origin_health;
+  if (!info || item.unavailable) return "";
+  return ORIGIN_WARN[info.status] || "";
+}
+
+function originNote(item) {
+  const kind = originWarning(item);
+  if (!kind) return "";
+  return "<span class='unavailable' title='" + escapeHtml(t("origin_" + kind)) + "'>" +
+    escapeHtml(t("origin_badge_" + kind)) + "</span>";
+}
+
+function estimateDate(epoch) {
+  const date = new Date(Number(epoch) * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  return pad(date.getDate()) + "/" + pad(date.getMonth() + 1);
+}
+
+function estimateParts(item) {
+  const info = item && item.estimate;
+  if (!info || !(Number(info.files) > 0)) return null;
+  const has = Number(info.bytes) > 0;
+  const bytes = has ? humanBytes(info.bytes) : "";
+  return {
+    docs: Number(info.files).toLocaleString(),
+    size: has ? tf("estimate_size", { size: bytes }) : "",
+    size_and: has ? tf("estimate_size_and", { size: bytes }) : "",
+    date: estimateDate(info.estimated_at)
+  };
+}
+
+function estimateCardNote(item) {
+  const parts = estimateParts(item);
+  if (!parts) return "";
+  return "<span class='same-as'>" + escapeHtml(tf("estimate_cached_card", parts)) + "</span>";
 }
 
 function isUnavailable(source) {
@@ -798,6 +859,17 @@ async function selectSource(source) {
   note.innerHTML = blocked
     ? "<strong>" + escapeHtml(t("unavailable_badge")) + "</strong><p>" + escapeHtml(unavailableText(info)) + "</p>"
     : "";
+  const warn = blocked ? "" : originWarning(info);
+  if (warn) {
+    note.hidden = false;
+    note.innerHTML = "<strong>" + escapeHtml(t("origin_badge_" + warn)) + "</strong><p>" + escapeHtml(t("origin_" + warn)) + "</p>";
+  }
+  const cached = estimateParts(info);
+  if (cached && !blocked) {
+    const box = document.getElementById("estimate-box");
+    box.hidden = false;
+    box.textContent = tf("estimate_cached", cached);
+  }
   document.getElementById("btn-estimate").disabled = blocked;
   document.getElementById("btn-submit").disabled = blocked;
   document.getElementById("nc-step1").hidden = true;
