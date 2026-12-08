@@ -132,6 +132,10 @@ FTP_LEGACY_SOURCES = frozenset(
         "iarc_monografias_classificacoes", "sb_brasil_1986", "sb_brasil_1996", "sb_brasil_2003",
         "pnds_2006", "covitel_2022", "covitel_2023", "cetic_tic_saude_estabelecimentos",
         "cetic_tic_domicilios",
+        # Leva 8 (registro em dezembro/2026): transportes próprios, preenchidos à mão no dicionário. As
+        # fontes por ponto ou estação também ficam aqui, porque o amostrador genérico não as recorta.
+        "ine_cv_indicadores", "oms_gho", "banco_mundial_wdi",
+        "onu_ods",
     }
 )
 

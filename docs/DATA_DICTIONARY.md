@@ -7,7 +7,7 @@ to refresh.
 
 - **Filters** = arguments a user can pass (also live via `guaraci fetch schema <source>`).
 - **Fields** = output column names from a real sample (`ok` rows below).
-- 382 sources cataloged; 213 sampled with real field names.
+- 386 sources cataloged; 216 sampled with real field names.
 
 ## Caveats (honest)
 
@@ -124,6 +124,7 @@ to refresh.
 - `nasa_firms` (needs_credential): NASA FIRMS requires a MAP_KEY. Set the environment variable GUARACI_FIRMS_MAP_KEY (free key from https://firms.modaps.eosdis.nasa.gov/api/map_key/).
 - `nasa_gpm` (needs_credential): NASA GPM (GES DISC) requires an Earthdata Login token. Set the environment variable GUARACI_EARTHDATA_TOKEN (generate at https://urs.earthdata.nasa.gov, and authorize the 'NASA GESDISC DATA ARCHIVE' application).
 - `obrasgov_projetos_investimento` (empty): Obrasgov investment projects (REST, paged), 31 fields per project. Not sampled here.
+- `onu_ods` (empty): 21 columns in the measured cut (goal, target, indicator, series, seriesDescription, geoAreaCode, geoAreaName, ano, time_detail, timeCoverage, value, valueType, lowerBound, upperBound, basePeriod, source, footnotes, attr_* and dim_*); the attr_* and dim_* columns depend on the series. Real run of the default set (7 series of SDG 3, 2018 to 2020): 124 rows. No personal identifier. Registered without live field sampling, so the column names are not all listed here.
 - `pnds_2006` (empty): six tables read from the fixed-width .dat files with the .dct of the zip: dom_pess (162 columns, 56,365 rows), filhos (291, 27,477), gravidezes (37, 6,833), medicamentos (125, 15,575), medicamentos_h (31, 93,450) and mulheres (461, 15,575). Home sample with weights, state and region; no name or CPF. No personal identifier. Registered without live field sampling, so the column names are not listed here.
 - `prf_acidentes_pessoas` (empty): One row per person involved (35 columns in 2025): occurrence columns plus pesid, id_veiculo, tipo_veiculo, marca, ano_fabricacao_veiculo, tipo_envolvido, estado_fisico, idade, sexo. No names.
 - `rio_iqar_diario` (empty): Rio de Janeiro daily air quality index by station and pollutant (ArcGIS REST), 8 attributes, from 2017. The layer stopped being updated in 2024. Not sampled here.
@@ -381,6 +382,13 @@ to refresh.
 - **Status:** empty
 - **Filters:** `start_date`, `end_date`, `competencia_siaps`, `municipio`, `regiao`, `output_dir`, `output_format`, `keep_raw`, `batch_size`, `max_pages`, `api_base_url`
 - **Note:** Live smoke on 2026-10-13 (competencia 202606) returned rows with qtd_pessoas_cadastradas and the person-profile strata (povo ou comunidade tradicional, situacao de rua, deficiencia, mercado de trabalho); full column list still to be sampled.
+
+## banco_mundial_wdi
+
+- **Status:** ok (54 rows sampled)
+- **Filters:** `output_dir`, `output_format`, `timeout`, `api_base_url`, `indicators`, `countries`, `start_year`, `end_year`, `pause_ms`
+- **Fields:** `indicator_id`, `indicator`, `country_id`, `country`, `countryiso3code`, `date`, `value`, `unit`, `obs_status`, `decimal`
+- **Note:** Real run of the default set (9 indicators, 2018 to 2020). No personal identifier.
 
 ## bcb_sicor_comercializacao_uf
 
@@ -1249,6 +1257,13 @@ to refresh.
 - **Fields:** `TPCASO`, `SEXO`, `IDADE`, `LOCALNAS`, `RACACOR`, `INSTRUC`, `CLIATEN`, `CLITRAT`, `HISTFAMC`, `ALCOOLIS`, `TABAGISM`, `ESTADRES`, `PROCEDEN`, `ANOPRIDI`, `ORIENC`, `EXDIAG`, `ESTCONJ`, `ANTRI`, `DTPRICON`, `DIAGANT`, `BASMAIMP`, `LOCTUDET`, `LOCTUPRI`, `TIPOHIST`, `LATERALI`, `LOCTUPRO`, `MAISUMTU`, `TNM`, `ESTADIAM`, `OUTROESTA`, `PTNM`, `RZNTR`, `DTINITRT`, `PRITRATH`, `ESTDFIMT`, `CNES`, `UFUH`, `MUUH`, `OCUPACAO`, `DTDIAGNO`, `DTTRIAGE`, `DATAPRICON`, `DATAINITRT`, `DATAOBITO`, `VALOR_TOT`, `BASDIAGSP`
 - **Note:** INCA hospital cancer registry (Integrador RHC), one row per case, all states in one DBF per year (1985, 1986, 1988-2023; 1987 is not published). Fields read from the 2023 DBF on 2026-10-13: 125,625 rows, 46 columns, all text, dates as DD/MM/YYYY. Only hospitals that reported appear (16 UFs in UFUH for 2023). Official dictionary: https://irhc.inca.gov.br/RHCNet/documentosTabWin.action?doc=dicionario.dados
 
+## ine_cv_indicadores
+
+- **Status:** ok (185 rows sampled)
+- **Filters:** `output_dir`, `output_format`, `timeout`, `api_base_url`, `indicadores`, `start_year`, `end_year`
+- **Fields:** `indicador_codigo`, `indicador`, `categoria`, `periodicidade`, `ano`, `periodo`, `periodo_codigo`, `valor`, `unidade`, `descricao`, `data_producao`, `estado_codigo`
+- **Note:** Real run for 2024 to 2025. National aggregates of 59 indicators, no personal identifier. The API publishes 23 repeated rows, kept as published.
+
 ## inep_adequacao_formacao_docente
 
 - **Status:** empty
@@ -1740,6 +1755,19 @@ to refresh.
 - **Status:** empty
 - **Filters:** `output_dir`, `output_format`, `timeout`, `pause_ms`, `api_base_url`, `tamanho_pagina`, `max_paginas`
 - **Note:** Obrasgov investment projects (REST, paged), 31 fields per project. Not sampled here.
+
+## oms_gho
+
+- **Status:** ok (105 rows sampled)
+- **Filters:** `output_dir`, `output_format`, `timeout`, `api_base_url`, `indicators`, `countries`, `start_year`, `end_year`, `pause_ms`
+- **Fields:** `Id`, `IndicatorCode`, `SpatialDimType`, `SpatialDim`, `ParentLocationCode`, `TimeDimType`, `ParentLocation`, `Dim1Type`, `TimeDim`, `Dim1`, `Dim2Type`, `Dim2`, `Dim3Type`, `Dim3`, `DataSourceDimType`, `DataSourceDim`, `Value`, `NumericValue`, `Low`, `High`, `Comments`, `Date`, `TimeDimensionValue`, `TimeDimensionBegin`, `TimeDimensionEnd`
+- **Note:** Real run of the default set (9 indicators, BRA and CPV, 2018 to 2020). Value is published as text with the interval and NumericValue apart. No personal identifier.
+
+## onu_ods
+
+- **Status:** empty
+- **Filters:** `output_dir`, `output_format`, `timeout`, `api_base_url`, `series`, `areas`, `start_year`, `end_year`, `pause_ms`
+- **Note:** 21 columns in the measured cut (goal, target, indicator, series, seriesDescription, geoAreaCode, geoAreaName, ano, time_detail, timeCoverage, value, valueType, lowerBound, upperBound, basePeriod, source, footnotes, attr_* and dim_*); the attr_* and dim_* columns depend on the series. Real run of the default set (7 series of SDG 3, 2018 to 2020): 124 rows. No personal identifier. Registered without live field sampling, so the column names are not all listed here.
 
 ## outros_temas_ced
 

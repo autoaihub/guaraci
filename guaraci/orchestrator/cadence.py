@@ -281,6 +281,19 @@ _LEVA_7_SOB_PEDIDO: Dict[str, str] = {
     "ses_go_oncologia": "one 58 MB file rewritten whole, and the portal WAF blocks bursts - collect on demand, not swept",
 }
 
+# Leva 8 (registro em dezembro/2026). Mesma tupla da leva 7. O ramo vem antes dos ramos por prefixo
+# em ``profile_for``, porque há chaves da leva com o mesmo prefixo de fontes antigas de outro tipo
+# (como ``ana_*`` e ``ibge_*``).
+_LEVA_8: Dict[str, tuple] = {
+    "ine_cv_indicadores": (Kind.SNAPSHOT, Cadence.MONTHLY, 1990, None),
+    "oms_gho": (Kind.SNAPSHOT, Cadence.ANNUAL, None, None),
+    "banco_mundial_wdi": (Kind.SNAPSHOT, Cadence.ANNUAL, 1960, None),
+    "onu_ods": (Kind.SNAPSHOT, Cadence.ANNUAL, 2000, None),
+}
+
+# Chaves da leva 8 de coleta sob pedido: o motivo vai na nota do perfil.
+_LEVA_8_SOB_PEDIDO: Dict[str, str] = {}
+
 # Edit here to re-tune how often a source is re-checked for new data.
 # SISAGUA bulk-file sources publish (at most) monthly/semestral batches on
 # the portal; the "opendatasus" mode default (WEEKLY) is tuned for the
@@ -539,6 +552,12 @@ def profile_for(source: str, mode: str = "") -> SourceProfile:
     elif name in _LEVA_7:
         kind, cadence, floor, last_year = _LEVA_7[name]
         note = _LEVA_7_SOB_PEDIDO.get(name, "")
+        profile = SourceProfile(
+            name, kind, cadence, floor, auto=not note, note=note, max_year=last_year
+        )
+    elif name in _LEVA_8:
+        kind, cadence, floor, last_year = _LEVA_8[name]
+        note = _LEVA_8_SOB_PEDIDO.get(name, "")
         profile = SourceProfile(
             name, kind, cadence, floor, auto=not note, note=note, max_year=last_year
         )

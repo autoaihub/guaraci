@@ -30,6 +30,7 @@ from guaraci.services.sources import (
     inep,
     inmet,
     inpe,
+    internacional,
     ipea,
     mds,
     mma,
@@ -98,4 +99,5 @@ def build_default_sources() -> List[DownloadSource]:
         *mte_historico.build_sources(),
         *trabalho_educacao.build_sources(),
         *saude_leva7.build_sources(),
+        *internacional.build_sources(),
     ]

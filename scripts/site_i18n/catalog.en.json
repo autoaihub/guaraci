@@ -380,5 +380,9 @@
   "covitel_2022": {"n": "Covitel · 2022 survey", "d": "2022 Covitel telephone survey on risk factors for chronic diseases, with municipality, area code and interview date, without name. License not declared by the source"},
   "covitel_2023": {"n": "Covitel · 2023 survey", "d": "2023 Covitel telephone survey on risk factors for chronic diseases, with municipality, area code and interview date, without name. License not declared by the source"},
   "cetic_tic_saude_estabelecimentos": {"n": "Cetic.br · ICT in Health, establishments", "d": "2025 ICT in Health survey of health establishments: use of information and communication technologies, in a sample, without a direct identifier (CC BY 4.0, citing Cetic.br/NIC.br)"},
-  "cetic_tic_domicilios": {"n": "Cetic.br · ICT in Households", "d": "2025 ICT in Households survey on access to and use of the internet in households and individuals, in a sample, without a direct identifier (CC BY 4.0, citing Cetic.br/NIC.br)"}
+  "cetic_tic_domicilios": {"n": "Cetic.br · ICT in Households", "d": "2025 ICT in Households survey on access to and use of the internet in households and individuals, in a sample, without a direct identifier (CC BY 4.0, citing Cetic.br/NIC.br)"},
+  "ine_cv_indicadores": {"n": "INE Cabo Verde · indicators", "d": "National indicators of Cabo Verde's National Statistics Institute (population, prices, tourism, accounts and others), with value, unit, year and period, since 1990"},
+  "oms_gho": {"n": "WHO · Global Health Observatory", "d": "Health indicators by country (life expectancy, infant, neonatal and maternal mortality, vaccine coverage, tuberculosis and malaria), for Brazil and Cabo Verde by default"},
+  "banco_mundial_wdi": {"n": "World Bank · WDI", "d": "Population, health and income indicators from the World Development Indicators, for Brazil and Cabo Verde by default, since 1960"},
+  "onu_ods": {"n": "UN · SDG indicators, health", "d": "Series of SDG 3 (maternal, under-5 and neonatal mortality, assisted births, tuberculosis, HIV and DTP3), by country and dimension, for Brazil and Cabo Verde by default"}
 }

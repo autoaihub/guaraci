@@ -103,6 +103,12 @@ IARC = "IARC, Agência Internacional de Pesquisa em Câncer (OMS)"
 CETIC = "Cetic.br, NIC.br"
 COVITEL = "Projeto Covitel, Vital Strategies, Ministério da Saúde e Ufpel"
 INEP = "INEP, Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira"
+# Leva 8 (registro em dezembro/2026)
+G_INT = "Comparação internacional · Brasil e Cabo Verde"
+INE_CV = "INE Cabo Verde, Instituto Nacional de Estatística"
+OMS = "OMS, Organização Mundial da Saúde"
+BM = "Banco Mundial"
+ONU = "ONU, Divisão de Estatística"
 
 # key → (nome exibição, descrição, grupo, mantenedor, área)
 CURATED = {
@@ -530,6 +536,11 @@ CURATED = {
     "covitel_2023": ("Covitel · inquérito de 2023", "Inquérito telefônico Covitel de 2023 sobre fatores de risco para doenças crônicas, com município, DDD e data da entrevista, sem nome. Licença não declarada pela origem", G_INQ, COVITEL, "saude"),
     "cetic_tic_saude_estabelecimentos": ("Cetic.br · TIC Saúde, estabelecimentos", "Pesquisa TIC Saúde de 2025 com estabelecimentos de saúde: uso de tecnologias da informação e comunicação, em amostra, sem identificador direto (CC BY 4.0, com citação do Cetic.br/NIC.br)", G_INQ, CETIC, "saude"),
     "cetic_tic_domicilios": ("Cetic.br · TIC Domicílios", "Pesquisa TIC Domicílios de 2025 sobre acesso e uso da internet em domicílios e indivíduos, em amostra, sem identificador direto (CC BY 4.0, com citação do Cetic.br/NIC.br)", G_INQ, CETIC, "pop"),
+    # Leva 8 (registro em dezembro/2026).
+    "ine_cv_indicadores": ("INE Cabo Verde · indicadores", "Indicadores nacionais do Instituto Nacional de Estatística de Cabo Verde (população, preços, turismo, contas e outros), com valor, unidade, ano e período, desde 1990", G_INT, INE_CV, "pop"),
+    "oms_gho": ("OMS · Global Health Observatory", "Indicadores de saúde por país (expectativa de vida, mortalidade infantil, neonatal e materna, cobertura de vacinas, tuberculose e malária), para Brasil e Cabo Verde por padrão", G_INT, OMS, "saude"),
+    "banco_mundial_wdi": ("Banco Mundial · WDI", "Indicadores de população, saúde e renda dos World Development Indicators, para Brasil e Cabo Verde por padrão, desde 1960", G_INT, BM, "pop"),
+    "onu_ods": ("ONU · Indicadores dos ODS, saúde", "Séries do Objetivo 3 dos ODS (mortalidade materna, de menores de 5 anos e neonatal, partos assistidos, tuberculose, HIV e DTP3), por país e dimensão, para Brasil e Cabo Verde por padrão", G_INT, ONU, "saude"),
 }
 
 MODE_LABEL = {
@@ -589,6 +600,7 @@ MODE_LABEL = {
     "pnds files": "Bases da PNDS 2006 (Ministério da Saúde)",
     "covitel files": "Microdados do Covitel",
     "cetic files": "Microdados do Cetic.br (NIC.br)",
+    "api internacional": "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU",
 }
 
 CADENCE_PT = {
@@ -664,6 +676,7 @@ MODE_I18N = {
         "Bases da PNDS 2006 (Ministério da Saúde)": "PNDS 2006 data files (Ministry of Health)",
         "Microdados do Covitel": "Covitel microdata",
         "Microdados do Cetic.br (NIC.br)": "Cetic.br microdata (NIC.br)",
+        "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU": "INE Cabo Verde, WHO, World Bank and UN APIs",
         "API IBGE SIDRA": "IBGE SIDRA API",
         "API NASA POWER": "NASA POWER API",
         "API NASA GPM": "NASA GPM API",
@@ -719,6 +732,7 @@ MODE_I18N = {
         "Bases da PNDS 2006 (Ministério da Saúde)": "Bases de la PNDS 2006 (Ministerio de Salud)",
         "Microdados do Covitel": "Microdatos de Covitel",
         "Microdados do Cetic.br (NIC.br)": "Microdatos de Cetic.br (NIC.br)",
+        "APIs do INE Cabo Verde, OMS, Banco Mundial e ONU": "APIs del INE Cabo Verde, OMS, Banco Mundial y ONU",
         "API IBGE SIDRA": "API IBGE SIDRA",
         "API NASA POWER": "API NASA POWER",
         "API NASA GPM": "API NASA GPM",

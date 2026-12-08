@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added: comparação internacional
+Entram 4 fontes novas, com coletor, testes e registro no catálogo do site. O catálogo passa a 386 entradas e 374 bases distintas, com um tema novo (comparação internacional).
+- **Comparação internacional (4).** Indicadores nacionais do INE de Cabo Verde (59 indicadores, desde 1990), do Global Health Observatory da OMS, dos World Development Indicators do Banco Mundial (CC BY 4.0) e do Objetivo 3 dos ODS da ONU, com Brasil e Cabo Verde por padrão. São agregados por país, sem dado pessoal.
+- Cadência: INE Cabo Verde mensal, e as demais anuais, todas como instantâneos. As quatro entram na varredura automática.
+- Dicionário de campos: os nomes de coluna entram onde a execução real os registrou (INE, OMS e Banco Mundial); na ONU, só a contagem de colunas e linhas. Volume estimado para as quatro.
+
 ### Added: tabelas de referência, SIAB e HIPERDIA, preços do IBGE, RAIS e CAGED históricos, educação, SEADE, SES-GO e inquéritos de saúde
 Entram 81 fontes novas, com coletor, testes e registro no catálogo do site. O catálogo passa a 382 entradas e 370 bases distintas, com dois temas novos (educação e tabelas de referência).
 - **Tabelas de referência (7).** Municípios e distritos pela API de localidades do IBGE, CNAE em subclasses e em classes (CONCLA/IBGE), equivalência entre o código de município do TSE e o do IBGE, CID-10 do DATASUS (edição de 2008, com a morfologia de neoplasias) e a Tabela Unificada de Procedimentos, Medicamentos e OPM do SUS (SIGTAP), uma competência por execução, a partir de 2012.

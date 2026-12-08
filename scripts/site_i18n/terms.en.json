@@ -37,7 +37,8 @@
     "Frente municipal e estadual · PE, RS e MG": "Municipal and state front · PE, RS and MG",
     "Tabelas de referência · códigos oficiais": "Reference tables · official codes",
     "Estados · Goiás": "State-level coverage · Goiás",
-    "Câncer · IARC": "Cancer · IARC"
+    "Câncer · IARC": "Cancer · IARC",
+    "Comparação internacional · Brasil e Cabo Verde": "International comparison · Brazil and Cabo Verde"
   },
   "maintainers": {
     "Ministério da Saúde (DATASUS)": "Ministry of Health (DATASUS)",
@@ -99,6 +100,10 @@
     "SES-GO, Secretaria de Estado da Saúde de Goiás": "SES-GO, Goiás State Health Secretariat",
     "IARC, Agência Internacional de Pesquisa em Câncer (OMS)": "IARC, International Agency for Research on Cancer (WHO)",
     "Cetic.br, NIC.br": "Cetic.br, NIC.br",
-    "Projeto Covitel, Vital Strategies, Ministério da Saúde e Ufpel": "Covitel Project, Vital Strategies, Ministry of Health and Ufpel"
+    "Projeto Covitel, Vital Strategies, Ministério da Saúde e Ufpel": "Covitel Project, Vital Strategies, Ministry of Health and Ufpel",
+    "INE Cabo Verde, Instituto Nacional de Estatística": "INE Cabo Verde, National Statistics Institute",
+    "OMS, Organização Mundial da Saúde": "WHO, World Health Organization",
+    "Banco Mundial": "World Bank",
+    "ONU, Divisão de Estatística": "UN, Statistics Division"
   }
 }

@@ -985,6 +985,34 @@
     "note": "Live smoke on 2026-10-13 (competencia 202606) returned rows with qtd_pessoas_cadastradas and the person-profile strata (povo ou comunidade tradicional, situacao de rua, deficiencia, mercado de trabalho); full column list still to be sampled.",
     "status": "empty"
   },
+  "banco_mundial_wdi": {
+    "fields": [
+      "indicator_id",
+      "indicator",
+      "country_id",
+      "country",
+      "countryiso3code",
+      "date",
+      "value",
+      "unit",
+      "obs_status",
+      "decimal"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "timeout",
+      "api_base_url",
+      "indicators",
+      "countries",
+      "start_year",
+      "end_year",
+      "pause_ms"
+    ],
+    "note": "Real run of the default set (9 indicators, 2018 to 2020). No personal identifier.",
+    "rows_sampled": 54,
+    "status": "ok"
+  },
   "bcb_sicor_comercializacao_uf": {
     "fields": [
       "nomeProduto",
@@ -5719,6 +5747,34 @@
     "rows_sampled": 125625,
     "status": "ok"
   },
+  "ine_cv_indicadores": {
+    "fields": [
+      "indicador_codigo",
+      "indicador",
+      "categoria",
+      "periodicidade",
+      "ano",
+      "periodo",
+      "periodo_codigo",
+      "valor",
+      "unidade",
+      "descricao",
+      "data_producao",
+      "estado_codigo"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "timeout",
+      "api_base_url",
+      "indicadores",
+      "start_year",
+      "end_year"
+    ],
+    "note": "Real run for 2024 to 2025. National aggregates of 59 indicators, no personal identifier. The API publishes 23 repeated rows, kept as published.",
+    "rows_sampled": 185,
+    "status": "ok"
+  },
   "inep_adequacao_formacao_docente": {
     "filters": [
       "anos",
@@ -7725,6 +7781,64 @@
       "max_paginas"
     ],
     "note": "Obrasgov investment projects (REST, paged), 31 fields per project. Not sampled here.",
+    "status": "empty"
+  },
+  "oms_gho": {
+    "fields": [
+      "Id",
+      "IndicatorCode",
+      "SpatialDimType",
+      "SpatialDim",
+      "ParentLocationCode",
+      "TimeDimType",
+      "ParentLocation",
+      "Dim1Type",
+      "TimeDim",
+      "Dim1",
+      "Dim2Type",
+      "Dim2",
+      "Dim3Type",
+      "Dim3",
+      "DataSourceDimType",
+      "DataSourceDim",
+      "Value",
+      "NumericValue",
+      "Low",
+      "High",
+      "Comments",
+      "Date",
+      "TimeDimensionValue",
+      "TimeDimensionBegin",
+      "TimeDimensionEnd"
+    ],
+    "filters": [
+      "output_dir",
+      "output_format",
+      "timeout",
+      "api_base_url",
+      "indicators",
+      "countries",
+      "start_year",
+      "end_year",
+      "pause_ms"
+    ],
+    "note": "Real run of the default set (9 indicators, BRA and CPV, 2018 to 2020). Value is published as text with the interval and NumericValue apart. No personal identifier.",
+    "rows_sampled": 105,
+    "status": "ok"
+  },
+  "onu_ods": {
+    "filters": [
+      "output_dir",
+      "output_format",
+      "timeout",
+      "api_base_url",
+      "series",
+      "areas",
+      "start_year",
+      "end_year",
+      "pause_ms"
+    ],
+    "note": "21 columns in the measured cut (goal, target, indicator, series, seriesDescription, geoAreaCode, geoAreaName, ano, time_detail, timeCoverage, value, valueType, lowerBound, upperBound, basePeriod, source, footnotes, attr_* and dim_*); the attr_* and dim_* columns depend on the series. Real run of the default set (7 series of SDG 3, 2018 to 2020): 124 rows. No personal identifier. Registered without live field sampling, so the column names are not all listed here.",
     "status": "empty"
   },
   "outros_temas_ced": {

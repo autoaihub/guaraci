@@ -210,6 +210,11 @@ _THEME_LIST: Tuple[Theme, ...] = (
         "Tabelas de referência",
         "Tabelas oficiais de códigos (municípios, CID, CNAE, procedimentos do SUS) para cruzar bases.",
     ),
+    Theme(
+        "internacional",
+        "Comparação internacional",
+        "Indicadores de saúde, população e desenvolvimento de Cabo Verde e do Brasil, de institutos nacionais e organismos multilaterais, para comparar países.",
+    ),
 )
 
 THEMES: Mapping[str, Theme] = {theme.slug: theme for theme in _THEME_LIST}
@@ -558,6 +563,11 @@ _EXPLICIT: Mapping[str, Tuple[str, ...]] = {
     "covitel_2023": ("vigilancia_epidemiologica",),
     "cetic_tic_saude_estabelecimentos": ("estabelecimentos",),
     "cetic_tic_domicilios": ("socioeconomico",),
+    # Leva 8 (registro em dezembro/2026).
+    "ine_cv_indicadores": ("internacional", "socioeconomico"),
+    "oms_gho": ("internacional", "mortalidade", "materno_infantil", "imunizacao"),
+    "banco_mundial_wdi": ("internacional", "socioeconomico"),
+    "onu_ods": ("internacional", "mortalidade", "materno_infantil", "imunizacao"),
 }
 
 

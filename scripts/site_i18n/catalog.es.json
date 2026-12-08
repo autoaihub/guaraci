@@ -380,5 +380,9 @@
   "covitel_2022": {"n": "Covitel · encuesta de 2022", "d": "Encuesta telefónica Covitel de 2022 sobre factores de riesgo de enfermedades crónicas, con municipio, código de área y fecha de la entrevista, sin nombre. Licencia no declarada por el origen"},
   "covitel_2023": {"n": "Covitel · encuesta de 2023", "d": "Encuesta telefónica Covitel de 2023 sobre factores de riesgo de enfermedades crónicas, con municipio, código de área y fecha de la entrevista, sin nombre. Licencia no declarada por el origen"},
   "cetic_tic_saude_estabelecimentos": {"n": "Cetic.br · TIC Salud, establecimientos", "d": "Encuesta TIC Salud de 2025 con establecimientos de salud: uso de tecnologías de la información y la comunicación, en muestra, sin identificador directo (CC BY 4.0, citando a Cetic.br/NIC.br)"},
-  "cetic_tic_domicilios": {"n": "Cetic.br · TIC Hogares", "d": "Encuesta TIC Hogares de 2025 sobre acceso y uso de internet en hogares e individuos, en muestra, sin identificador directo (CC BY 4.0, citando a Cetic.br/NIC.br)"}
+  "cetic_tic_domicilios": {"n": "Cetic.br · TIC Hogares", "d": "Encuesta TIC Hogares de 2025 sobre acceso y uso de internet en hogares e individuos, en muestra, sin identificador directo (CC BY 4.0, citando a Cetic.br/NIC.br)"},
+  "ine_cv_indicadores": {"d": "Indicadores nacionales del Instituto Nacional de Estadística de Cabo Verde (población, precios, turismo, cuentas y otros), con valor, unidad, año y período, desde 1990"},
+  "oms_gho": {"d": "Indicadores de salud por país (esperanza de vida, mortalidad infantil, neonatal y materna, cobertura de vacunas, tuberculosis y malaria), para Brasil y Cabo Verde por defecto"},
+  "banco_mundial_wdi": {"d": "Indicadores de población, salud e ingresos de los World Development Indicators, para Brasil y Cabo Verde por defecto, desde 1960"},
+  "onu_ods": {"n": "ONU · Indicadores de los ODS, salud", "d": "Series del ODS 3 (mortalidad materna, de menores de 5 años y neonatal, partos asistidos, tuberculosis, VIH y DTP3), por país y dimensión, para Brasil y Cabo Verde por defecto"}
 }

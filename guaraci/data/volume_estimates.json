@@ -156,6 +156,12 @@
   "method": "estimado",
   "measured_on": "2026-10-15"
  },
+ "banco_mundial_wdi": {
+  "csv_bytes": 200000,
+  "rows": 1200,
+  "method": "estimado",
+  "measured_on": "2026-12-07"
+ },
  "bcb_sicor_comercializacao_uf": {
   "csv_bytes": 2891886,
   "rows": 45152,
@@ -641,6 +647,12 @@
   "method": "estimado",
   "measured_on": "2026-10-15"
  },
+ "ine_cv_indicadores": {
+  "csv_bytes": 300000,
+  "rows": 2292,
+  "method": "estimado",
+  "measured_on": "2026-12-07"
+ },
  "inep_adequacao_formacao_docente": {
   "csv_bytes": 1004000000,
   "method": "pelo menos",
@@ -980,6 +992,16 @@
   "csv_bytes": 3160000000,
   "method": "pelo menos",
   "measured_on": "2026-11-14"
+ },
+ "oms_gho": {
+  "csv_bytes": 1000000,
+  "method": "estimado",
+  "measured_on": "2026-12-07"
+ },
+ "onu_ods": {
+  "csv_bytes": 1000000,
+  "method": "estimado",
+  "measured_on": "2026-12-07"
  },
  "outros_temas_ced": {
   "csv_bytes": 41088,
