@@ -514,12 +514,22 @@
       "count": 10,
       "uniques": 2,
       "ci": 0
+    },
+    "2026-12-10": {
+      "count": 2,
+      "uniques": 2,
+      "ci": 0
+    },
+    "2026-12-11": {
+      "count": 8,
+      "uniques": 4,
+      "ci": 0
     }
   },
-  "total_clones": 1055,
-  "total_uniques": 376,
+  "total_clones": 1065,
+  "total_uniques": 382,
   "tracking_since": "2026-08-20",
-  "updated_at": "2026-12-11T22:06:25+00:00",
+  "updated_at": "2026-12-12T20:52:15+00:00",
   "windows": {
     "2026-10-06": {
       "from": "2026-09-22",
@@ -840,7 +850,12 @@
       "from": "2026-11-26",
       "to": "2026-12-09",
       "uniques": 41
+    },
+    "2026-12-12": {
+      "from": "2026-11-28",
+      "to": "2026-12-11",
+      "uniques": 43
     }
   },
-  "uniques_14d": 41
+  "uniques_14d": 43
 }

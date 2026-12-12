@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-11T22:08:29+00:00",
+  "updated_at": "2026-12-12T20:53:52+00:00",
   "repo_count": 67,
-  "total_clones": 3997,
-  "total_uniques": 1920,
+  "total_clones": 4033,
+  "total_uniques": 1953,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2531,
-      "total_uniques": 1157,
-      "uniques_14d": 213,
+      "total_clones": 2551,
+      "total_uniques": 1178,
+      "uniques_14d": 224,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1055,
-      "total_uniques": 376,
-      "uniques_14d": 41,
+      "total_clones": 1065,
+      "total_uniques": 382,
+      "uniques_14d": 43,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/IntraAct",
       "total_clones": 76,
-      "total_uniques": 43,
+      "total_uniques": 45,
       "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
@@ -34,9 +34,9 @@
     },
     {
       "repo": "LuisVogelDS/retail-pulse",
-      "total_clones": 38,
-      "total_uniques": 35,
-      "uniques_14d": 2,
+      "total_clones": 39,
+      "total_uniques": 36,
+      "uniques_14d": 3,
       "tracking_since": "2026-08-20"
     },
     {
@@ -47,14 +47,14 @@
       "tracking_since": "2026-08-20"
     },
     {
-      "repo": "LuisVogelDS/churnlab",
-      "total_clones": 32,
-      "total_uniques": 32,
-      "uniques_14d": 3,
+      "repo": "LuisVogelDS/loadbay",
+      "total_clones": 34,
+      "total_uniques": 34,
+      "uniques_14d": 5,
       "tracking_since": "2026-08-20"
     },
     {
-      "repo": "LuisVogelDS/loadbay",
+      "repo": "LuisVogelDS/churnlab",
       "total_clones": 32,
       "total_uniques": 32,
       "uniques_14d": 3,
@@ -75,18 +75,18 @@
       "tracking_since": "2026-08-21"
     },
     {
+      "repo": "LuisVogelDS/HarpyNest",
+      "total_clones": 11,
+      "total_uniques": 38,
+      "uniques_14d": 2,
+      "tracking_since": "2026-09-19"
+    },
+    {
       "repo": "LuisVogelDS/Alquimia",
       "total_clones": 8,
       "total_uniques": 2,
       "uniques_14d": 0,
       "tracking_since": "2026-08-21"
-    },
-    {
-      "repo": "LuisVogelDS/HarpyNest",
-      "total_clones": 8,
-      "total_uniques": 37,
-      "uniques_14d": 1,
-      "tracking_since": "2026-09-19"
     },
     {
       "repo": "LuisVogelDS/GolDePlaca",
