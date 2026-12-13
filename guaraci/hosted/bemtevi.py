@@ -42,14 +42,18 @@ def is_bemtevi_path(path: str) -> bool:
 
 
 def csp_for(base_csp: str, html: Optional[bytes] = None) -> str:
-    """CSP do caminho: ``blob:`` em ``img-src`` (exportação do gráfico em PNG) e,
+    """CSP do caminho: ``blob:`` em ``img-src`` (exportação do gráfico em PNG),
+    ``data:`` em ``font-src`` (o CSS do site embute uma woff2 em ``data:``) e,
     nas páginas HTML, o hash de cada ``<script>`` embutido (a pré-pintura do tema),
     em vez de liberar ``'unsafe-inline'`` nos scripts."""
     csp = base_csp.replace("img-src 'self' data:", "img-src 'self' data: blob:")
+    csp = csp.replace("font-src 'self'", "font-src 'self' data:")
     if html:
         hashes: List[str] = []
         for match in _INLINE_SCRIPT.finditer(html.decode("utf-8", "replace")):
-            digest = hashlib.sha256(match.group(1).encode("utf-8")).digest()
+            # O parser HTML do navegador normaliza CRLF e CR soltos para LF antes do hash.
+            script = match.group(1).replace("\r\n", "\n").replace("\r", "\n")
+            digest = hashlib.sha256(script.encode("utf-8")).digest()
             hashes.append("'sha256-" + base64.b64encode(digest).decode("ascii") + "'")
         if hashes:
             csp = csp.replace("script-src 'self'", "script-src 'self' " + " ".join(hashes))

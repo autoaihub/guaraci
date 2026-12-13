@@ -206,10 +206,31 @@ def test_csp_blob_only_under_bemtevi_and_hash_for_inline_script(make, tmp_path: 
         assert "blob:" not in csp and "sha256-" not in csp
     # Só img-src e script-src mudam; o resto da política fica igual.
     base = app.client.get("/").headers["content-security-policy"]
-    strip = lambda text: text.replace(" blob:", "")  # noqa: E731
+    strip = lambda text: text.replace(" blob:", "").replace("font-src 'self' data:", "font-src 'self'")  # noqa: E731
     assert strip(site.split("script-src 'self'")[1].split(";")[1:].__repr__()) == strip(
         base.split("script-src 'self'")[1].split(";")[1:].__repr__()
     )
+
+
+def test_csp_hash_normalizes_crlf_like_the_browser() -> None:
+    import base64
+    import hashlib
+
+    body_crlf = "\r\nvar a = 1;\r\nvar b = 2;\rvar c = 3;\r\n"
+    body_lf = "\nvar a = 1;\nvar b = 2;\nvar c = 3;\n"
+    html = ("<html><script>" + body_crlf + "</script></html>").encode("utf-8")
+    want = base64.b64encode(hashlib.sha256(body_lf.encode("utf-8")).digest()).decode("ascii")
+    csp = bt.csp_for("script-src 'self'; img-src 'self' data:", html)
+    assert "'sha256-" + want + "'" in csp
+
+
+def test_csp_font_src_gets_data_from_the_real_base_csp() -> None:
+    from guaraci.hosted import runtime
+
+    assert "font-src 'self' https://fonts.gstatic.com" in runtime._CSP
+    csp = bt.csp_for(runtime._CSP)
+    assert "font-src 'self' data: https://fonts.gstatic.com" in csp
+    assert "font-src 'self' data:" not in runtime._CSP
 
 
 def test_path_traversal_refused(make, tmp_path: Path) -> None:
