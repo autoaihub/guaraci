@@ -69,6 +69,9 @@ class SourceResponse(BaseModel):
     # Modo hospedado: estimativa pré-calculada com os parâmetros padrão
     # (files, bytes, estimated_at em epoch).
     estimate: Optional[Dict[str, Any]] = None
+    # Modo hospedado: cópia local da base (mirrored_at, years, groups, bytes). Com a
+    # origem fora do ar, a coleta sai dessa cópia.
+    mirror: Optional[Dict[str, Any]] = None
 
 
 class ThemeResponse(BaseModel):
@@ -164,6 +167,8 @@ class SourceDiscoveryResponse(BaseModel):
     by_state: Dict[str, int] = Field(default_factory=dict)
     sample: List[Dict[str, object]] = Field(default_factory=list)
     filters: Dict[str, object] = Field(default_factory=dict)
+    # Avisos da estimativa (cópia local, partições ausentes, arquivos preliminares).
+    warnings: List[str] = Field(default_factory=list)
 
 
 class JobStatusResponse(BaseModel):
@@ -297,23 +302,32 @@ def list_sources(
             themes=list(item.themes),
             supports_discovery=download_service.supports_discovery(item.source),
             same_as=item.same_as,
-            unavailable=runtime.availability.for_source(item.source) if runtime is not None else None,
+            unavailable=runtime.blocked_info(item.source) if runtime is not None else None,
             origin_health=runtime.origin_health.for_source(item.source) if runtime is not None else None,
             estimate=runtime.estimates.get(item.source) if runtime is not None else None,
+            mirror=runtime.mirror_info(item.source) if runtime is not None else None,
         )
         for item in items
     ]
 
 
-def _ensure_available(source: str) -> None:
-    """Recusa com 503 a base cujo servidor de origem o modo hospedado não alcança."""
+def _ensure_available(source: str, params: Optional[Dict[str, Any]] = None) -> None:
+    """Recusa com 503 a base cujo servidor de origem o modo hospedado não alcança.
+
+    Base com cópia local segue liberada; se o pedido pede mais do que a cópia
+    entrega (filtro fino, formato), a recusa explica o que tirar.
+    """
     if runtime is None:
         return
-    info = runtime.availability.for_source(source)
+    info = runtime.blocked_info(source)
     if info is not None:
         from guaraci.hosted.availability import unavailable_message
 
         raise HTTPException(status_code=503, detail=unavailable_message(info))
+    if params is not None:
+        reason = runtime.mirror_refusal(source.strip().lower(), params)
+        if reason:
+            raise HTTPException(status_code=503, detail=reason)
 
 
 @app.get("/themes", response_model=List[ThemeResponse])
@@ -386,14 +400,22 @@ def _failure_response(
     )
 
 
+def _discover(source: str, **params: Any) -> Dict[str, Any]:
+    """Estimativa da origem, ou da cópia local quando a origem está fora do ar."""
+    route = runtime.mirror_route if runtime is not None else None
+    if route is not None and route.handles(source.strip().lower()):
+        return route.discover(source.strip().lower(), **params)
+    return download_service.discover(source, **params)
+
+
 @app.post("/sources/{source}/discovery", response_model=SourceDiscoveryResponse)
 def discover_source(
     source: str, payload: SourceDiscoveryRequest, request: Request
 ) -> SourceDiscoveryResponse:
     _track(request, "discovery", source=source.strip().lower()[:80])
-    _ensure_available(source)
+    _ensure_available(source, payload.params)
     try:
-        discovery = download_service.discover(source, **payload.params)
+        discovery = _discover(source, **payload.params)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ImportError as exc:
@@ -438,7 +460,7 @@ def download_sinisa(payload: SnisDownloadRequest) -> DownloadResponse:
 @app.post("/jobs", response_model=JobStatusResponse, status_code=202)
 def create_job(payload: JobCreateRequest, request: Request) -> JobStatusResponse:
     source = payload.source.strip().lower()[:80]
-    _ensure_available(source)
+    _ensure_available(source, payload.params)
     try:
         job = job_service.create_job(
             source=payload.source,
@@ -559,6 +581,6 @@ if HOSTED:
             "list_sources": lambda: [item.source for item in download_service.list_sources()],
             "schema_of": download_service.get_source_schema,
             "supports_discovery": download_service.supports_discovery,
-            "discover": download_service.discover,
+            "discover": _discover,
         },
     )

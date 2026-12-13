@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional
 from uuid import uuid4
 
 from guaraci.core.http import api_bytes_total
@@ -163,6 +163,11 @@ class DownloadJobService:
         # Chamado fora da trava a cada coleta que falha, com a exceção original
         # (o modo hospedado grava categoria e traceback no banco).
         self.error_hook: Optional[Callable[[DownloadJob, BaseException, ErrorInfo], None]] = None
+        # Rota do espelho (modo hospedado): para a fonte cuja origem está fora do
+        # ar e que tem cópia local, estima e coleta da cópia em vez da origem.
+        # Interface: handles(source) -> bool, discover(source, **params) e
+        # run(source, progress_callback=..., **params).
+        self.mirror: Optional[Any] = None
 
         if self._storage_path is not None:
             self._storage_path.parent.mkdir(parents=True, exist_ok=True)
@@ -485,9 +490,13 @@ class DownloadJobService:
             return
         service = self._download_service
         try:
-            if not service.supports_discovery(source):
+            route = self.mirror
+            if route is not None and route.handles(source):
+                estimate = route.discover(source, **params)
+            elif not service.supports_discovery(source):
                 return
-            estimate = service.discover(source, fetch_sizes=True, **params)
+            else:
+                estimate = service.discover(source, fetch_sizes=True, **params)
         except Exception:  # noqa: BLE001 - a estimativa é melhor esforço
             return
         total = int(estimate.get("total_size_bytes") or 0) if isinstance(estimate, dict) else 0
@@ -742,11 +751,15 @@ class DownloadJobService:
 
             try:
                 try:
-                    result = self._download_service.run(
-                        source,
-                        progress_callback=progress_callback,
-                        **params,
-                    )
+                    route = self.mirror
+                    if route is not None and route.handles(source):
+                        result = route.run(source, progress_callback=progress_callback, **params)
+                    else:
+                        result = self._download_service.run(
+                            source,
+                            progress_callback=progress_callback,
+                            **params,
+                        )
                 finally:
                     with self._lock:
                         if job_id in self._jobs:

@@ -36,6 +36,7 @@ from guaraci.hosted.estimates import EstimateRefresher, EstimateStore, parse_win
 from guaraci.hosted.origin_health import OriginHealth
 from guaraci.hosted.db import Database
 from guaraci.hosted.google import GoogleAuth, GoogleError
+from guaraci.hosted.mirror import Mirror, MirrorRoute
 from guaraci.hosted.ratelimit import RateLimiter
 from guaraci.hosted.settings import HostedSettings
 from guaraci.hosted.tracking import Tracker, clean_view
@@ -148,6 +149,9 @@ class HostedRuntime:
         self._prober: Optional[threading.Thread] = None
         self.availability = SourceAvailability({})
         self.origin_health = OriginHealth({})
+        # Espelho local das bases de FTP de câncer (None sem GUARACI_MIRROR_ROOT).
+        self.mirror: Optional[Mirror] = None
+        self.mirror_route: Optional[MirrorRoute] = None
         self.estimates = EstimateStore(settings.db_path.parent / "source_estimates.json")
         self.estimate_refresher: Optional[EstimateRefresher] = None
         self._health_thread: Optional[threading.Thread] = None
@@ -834,8 +838,12 @@ class HostedRuntime:
                 "blocked_sources": sorted(
                     source
                     for source in rt.availability.source_hosts
-                    if rt.availability.for_source(source) is not None
+                    if rt.blocked_info(source) is not None
                 ),
+                "mirror": {
+                    source: rt.mirror_info(source)
+                    for source in (rt.mirror.index.sources() if rt.mirror is not None else [])
+                },
                 "http": rt.origin_health.snapshot(),
                 "http_probe_seconds": rt.settings.http_probe_seconds,
             }
@@ -908,6 +916,29 @@ class HostedRuntime:
             **self.limits_payload(session),
         }
 
+    # -- espelho ------------------------------------------------------------
+    def blocked_info(self, source: str) -> Optional[Dict[str, Any]]:
+        """Motivo do bloqueio da origem, ou ``None`` se a base está liberada.
+
+        Origem fora do ar não bloqueia a base que tem cópia local: o job é servido
+        do espelho (ver ``MirrorRoute``).
+        """
+        info = self.availability.for_source(source)
+        if info is not None and self.mirror is not None and self.mirror.available(source):
+            return None
+        return info
+
+    def mirror_info(self, source: str) -> Optional[Dict[str, Any]]:
+        """Resumo da cópia local da fonte (data, anos, tamanho) para o catálogo."""
+        return self.mirror.describe(source) if self.mirror is not None else None
+
+    def mirror_refusal(self, source: str, params: Dict[str, Any]) -> Optional[str]:
+        """Por que a cópia não atende o pedido, quando ela é quem teria de atender."""
+        route = self.mirror_route
+        if route is None or not route.handles(source):
+            return None
+        return route.refusal(source, params)
+
     def privacy_html(self) -> str:
         """Política de privacidade com os prazos da configuração em vigor."""
         settings = self.settings
@@ -944,6 +975,13 @@ def install(
     runtime.availability = SourceAvailability(source_hosts or {})
     runtime.origin_health = OriginHealth(http_probe_urls or {}, sleep=runtime._stop.wait)
     job_service.error_hook = runtime._job_error
+    if settings.mirror_root is not None:
+        runtime.mirror = Mirror(settings.mirror_root)
+        runtime.mirror_route = MirrorRoute(
+            runtime.mirror, lambda source: runtime.availability.for_source(source) is not None
+        )
+        job_service.mirror = runtime.mirror_route
+        logger.info(f"Espelho local em {settings.mirror_root}: {runtime.mirror.index.sources() or 'vazio'}.")
     app.middleware("http")(runtime.middleware)
     app.include_router(runtime.router())
     if runtime.accounts.count_admins() == 0:
@@ -960,7 +998,7 @@ def install(
                 window=parse_window(settings.estimate_window),
                 max_age_seconds=settings.estimate_max_age_days * 86400,
                 spacing=settings.estimate_spacing_seconds,
-                is_unavailable=lambda source: runtime.availability.for_source(source) is not None,
+                is_unavailable=lambda source: runtime.blocked_info(source) is not None,
                 is_busy=lambda: any(
                     job.status in {"running", "cancel_requested"}
                     for job in runtime.jobs.list_jobs(limit=1000)

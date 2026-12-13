@@ -64,6 +64,10 @@ Vinte e nove bases do catálogo dependem de FTP: as do DATASUS (`ftp.datasus.gov
 
 O teste cobre só a porta de controle (21). Se ela abrir e as portas passivas de dados continuarem fechadas, a base reabre, mas a coleta falha por `unreachable` e aparece na aba "Falhas".
 
+### Espelho local das bases de câncer
+
+Com `GUARACI_MIRROR_ROOT` apontando para uma pasta, o servidor passa a ter uma cópia em Parquet de quatro bases de FTP: `siscan_csv`, `siscan`, `painel_oncologia` e `sim`. A cópia é montada fora do servidor, numa máquina que alcança o FTP, e enviada por SSH (`scripts/espelho_montar.py` e `scripts/espelho_enviar.py`). Enquanto a origem responde, nada muda: a coleta vai ao FTP. Quando a sonda da porta 21 marca a origem como fora, a base com cópia deixa de aparecer como "Indisponível agora", a estimativa e a coleta saem do espelho, e o job traz o aviso "cópia de dd/mm/aaaa". O campo `mirror` de `/sources` (data, anos, tamanho) e a chave `mirror` de `GET /admin/origins` dizem o que o servidor guarda. A cópia entrega CSV e Parquet por fonte, grupo, ano e UF; pedido com filtro mais fino (município, sexo, causa básica) ou em SQLite recebe 503 com a explicação, até a origem voltar. O desenho, os tamanhos medidos e os limites estão em `docs/hospedado-espelho.md`.
+
 ### Saúde das origens HTTP
 
 Para as demais bases, o servidor mede se a origem está respondendo. A cada `GUARACI_HTTP_PROBE_SECONDS` segundos (0 desliga, que é o padrão do código; o exemplo do `guaraci.env` sugere 1800), ele faz uma chamada leve (HEAD, ou GET de um byte quando o servidor recusa HEAD) numa URL de cada host do catálogo, uma por vez e com pausa de 2 s entre elas. O mapa de fonte para URL fica em `guaraci/services/origins.py` (portal CKAN pelo `status_show`, as demais pelo modo da fonte). O resultado entra num histórico de 12 sondas por host, em memória, e classifica a origem em `ok`, `lenta`, `fora` ou `bloqueada`:
@@ -111,7 +115,7 @@ Para atualizar: `git pull` e `bash deploy/hospedado/instalar.sh`, seguido de `sy
 
 ### O que depende da infraestrutura
 
-- **FTP de saída.** As bases do DATASUS (SIM, SINAN, SIH, SIA, CNES e outras) vêm de `ftp.datasus.gov.br`, e a saída na porta 21 está bloqueada no servidor. Enquanto não for liberada (porta 21 e as portas passivas), essas fontes aparecem como indisponíveis no catálogo (ver "Bases sem acesso à origem"); as que usam HTTPS funcionam.
+- **FTP de saída.** As bases do DATASUS (SIM, SINAN, SIH, SIA, CNES e outras) vêm de `ftp.datasus.gov.br`. A saída na porta 21 e nas portas passivas ficou bloqueada no servidor até 11/12/2026 e hoje está liberada. Se voltar a fechar, essas fontes aparecem como indisponíveis no catálogo (ver "Bases sem acesso à origem"), exceto as que têm cópia no espelho; as que usam HTTPS seguem funcionando.
 - **Memória e disco.** Com 4 GB de RAM e 46 GB de disco, o padrão de 2 coletas simultâneas e 2 GB por coleta é o teto prudente. Para coletas maiores, a máquina precisaria de pelo menos 8 GB de RAM e de um volume separado para `GUARACI_OUTPUT_ROOT`.
 
 ## Login com Google

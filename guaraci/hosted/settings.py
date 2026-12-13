@@ -104,6 +104,9 @@ class HostedSettings:
     # ``captcha_max_number`` dá o custo: em média metade disso em hashes SHA-256.
     captcha: bool = True
     captcha_max_number: int = 20_000
+    # Espelho local (Parquet) das bases de FTP de câncer, enviado por fora; sem
+    # pasta, o espelho não existe. Ver docs/hospedado-espelho.md.
+    mirror_root: Optional[Path] = None
     extra_public_paths: Tuple[str, ...] = field(default_factory=tuple)
 
     @property
@@ -162,6 +165,7 @@ class HostedSettings:
             open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),
             captcha=_env_bool("GUARACI_CAPTCHA", True),
             captcha_max_number=_env_int("GUARACI_CAPTCHA_MAX_NUMBER", 20_000),
+            mirror_root=Path(_env("GUARACI_MIRROR_ROOT") or "").expanduser() if _env("GUARACI_MIRROR_ROOT") else None,
             preapproved_emails=tuple(
                 sorted(
                     {
