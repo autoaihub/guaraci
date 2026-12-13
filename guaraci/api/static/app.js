@@ -1988,7 +1988,8 @@ async function enterApp() {
   if (!appStarted) {
     appStarted = true;
     /* deep-links: #new, #sources, #new=<fonte>, #job=<id>, #admin */
-    const hash = (location.hash || "").replace("#", "") || takeStashedHash();
+    const stashed = takeStashedHash(); // sempre lê e apaga, para não sobrar na próxima abertura
+    const hash = (location.hash || "").replace("#", "") || stashed;
     if (hash === "new" || hash === "sources") {
       go(hash);
     } else if (hash === "admin" && hostedMode && isAdmin()) {
