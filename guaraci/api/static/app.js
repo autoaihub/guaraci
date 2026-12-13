@@ -166,6 +166,14 @@ const I18N = {
     tip_keep_raw: "Quando ativado, também salva o JSONL bruto da API.\nPadrão: desativado",
     tip_start_year: "Ano inicial para buscar arquivos.\nExemplo: 2023",
     tip_end_year: "Ano final para buscar arquivos.\nExemplo: 2025",
+    cov_known_range: "Dados disponíveis de {a} a {b}",
+    cov_known_year: "Dados disponíveis apenas em {a}",
+    cov_known_since: "Dados disponíveis desde {a}, até o período mais recente publicado",
+    cov_known_list: "Dados disponíveis em {list}",
+    cov_accepted_range: "O formulário aceita de {a} a {b}. A cobertura real desta fonte não foi medida.",
+    cov_accepted_since: "O formulário aceita períodos a partir de {a}. A cobertura real desta fonte não foi medida.",
+    cov_accepted_until: "O formulário aceita períodos até {b}. A cobertura real desta fonte não foi medida.",
+    cov_and: " e ",
     tip_uf: "Filtra por unidade federativa.\nExemplo: SP",
     tip_select_multi: "Selecione um ou mais valores.\nExemplo: ",
     tip_select_one: "Selecione um valor válido.\nExemplo: ",
@@ -311,6 +319,14 @@ const I18N = {
     tip_keep_raw: "When enabled, also saves the raw API JSONL.\nDefault: off",
     tip_start_year: "First year to fetch files for.\nExample: 2023",
     tip_end_year: "Last year to fetch files for.\nExample: 2025",
+    cov_known_range: "Data available from {a} to {b}",
+    cov_known_year: "Data available only for {a}",
+    cov_known_since: "Data available since {a}, up to the latest published period",
+    cov_known_list: "Data available for {list}",
+    cov_accepted_range: "The form accepts {a} to {b}. Actual coverage of this source has not been measured.",
+    cov_accepted_since: "The form accepts periods from {a} onward. Actual coverage of this source has not been measured.",
+    cov_accepted_until: "The form accepts periods up to {b}. Actual coverage of this source has not been measured.",
+    cov_and: " and ",
     tip_uf: "Filters by state (UF).\nExample: SP",
     tip_select_multi: "Pick one or more values.\nExample: ",
     tip_select_one: "Pick a valid value.\nExample: ",
@@ -1251,6 +1267,41 @@ function createFieldCard(spec) {
   return field;
 }
 
+function coverageText(cov) {
+  if (!cov) return "";
+  const a = cov.start;
+  const b = cov.end;
+  if (cov.kind === "known") {
+    if (Array.isArray(cov.years) && cov.years.length > 0) {
+      const list = cov.years.length > 1
+        ? cov.years.slice(0, -1).join(", ") + t("cov_and") + cov.years[cov.years.length - 1]
+        : String(cov.years[0]);
+      return tf("cov_known_list", { list });
+    }
+    if (a != null && b != null) return a === b ? tf("cov_known_year", { a }) : tf("cov_known_range", { a, b });
+    if (a != null) return tf("cov_known_since", { a });
+    return "";
+  }
+  if (a != null && b != null) return tf("cov_accepted_range", { a, b });
+  if (a != null) return tf("cov_accepted_since", { a });
+  if (b != null) return tf("cov_accepted_until", { b });
+  return "";
+}
+
+function createCoverageHint(cov) {
+  const text = coverageText(cov);
+  if (!text) return null;
+  const hint = document.createElement("p");
+  hint.className = "coverage-hint" + (cov.kind === "known" ? " is-known" : " is-accepted");
+  hint.dataset.coverageKind = cov.kind;
+  hint.textContent = text;
+  return hint;
+}
+
+// Início e fim do período andam sempre lado a lado, numa linha só, e a dica
+// de cobertura fica colada nesse par.
+const PERIOD_PAIRS = { start_year: "end_year", start_date: "end_date" };
+
 function renderDynamicFields(schema) {
   const basic = document.getElementById("dynamic-fields-basic");
   const advanced = document.getElementById("dynamic-fields-advanced");
@@ -1266,11 +1317,44 @@ function renderDynamicFields(schema) {
   }
 
   const orderedSpecs = orderSchemaParams(schema.params);
+  const names = new Set(orderedSpecs.map((spec) => spec.name));
+  const pairedEnds = new Set();
+  Object.entries(PERIOD_PAIRS).forEach(([first, last]) => {
+    if (names.has(first) && names.has(last)) pairedEnds.add(last);
+  });
+  // A dica vai no primeiro par de período; sem par (só `anos`), no próprio campo.
+  const coverage = schema.coverage || null;
+  const hasPair = names.has("start_year") && names.has("end_year")
+    || names.has("start_date") && names.has("end_date");
+  let coverageDone = false;
   let advancedCount = 0;
   orderedSpecs.forEach((spec) => {
     // No modo hospedado o servidor decide a pasta de saída.
     if (hostedMode && spec.name === "output_dir") return;
-    const card = createFieldCard(spec);
+    if (pairedEnds.has(spec.name)) return;
+    let card = createFieldCard(spec);
+    const partner = PERIOD_PAIRS[spec.name];
+    if (partner && names.has(partner)) {
+      const endSpec = orderedSpecs.find((item) => item.name === partner);
+      const wrap = document.createElement("div");
+      wrap.className = "field is-wide period-pair";
+      wrap.dataset.periodPair = spec.name + "/" + partner;
+      const row = document.createElement("div");
+      row.className = "period-row";
+      row.appendChild(card);
+      row.appendChild(createFieldCard(endSpec));
+      wrap.appendChild(row);
+      if (!coverageDone) {
+        const hint = createCoverageHint(coverage);
+        if (hint) wrap.appendChild(hint);
+        coverageDone = true;
+      }
+      card = wrap;
+    } else if (!hasPair && !coverageDone && spec.name === "anos") {
+      const hint = createCoverageHint(coverage);
+      if (hint) card.appendChild(hint);
+      coverageDone = true;
+    }
     if (isAdvancedField(spec)) {
       advanced.appendChild(card);
       advancedCount += 1;

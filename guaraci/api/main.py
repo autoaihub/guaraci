@@ -106,11 +106,24 @@ class SourceParamResponse(BaseModel):
     maximum: Optional[int] = None
 
 
+class SourceCoverageResponse(BaseModel):
+    """Quando existe dado. ``known`` é cobertura declarada; ``accepted`` é só
+    o limite do formulário. ``end`` nulo quer dizer "até o mais recente"."""
+
+    kind: str
+    unit: str = "year"
+    start: Optional[int] = None
+    end: Optional[int] = None
+    basis: str
+    years: Optional[List[int]] = None
+
+
 class SourceSchemaResponse(BaseModel):
     source: str
     title: str
     mode: str
     themes: List[str] = Field(default_factory=list)
+    coverage: Optional[SourceCoverageResponse] = None
     params: List[SourceParamResponse]
 
 

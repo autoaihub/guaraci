@@ -72,6 +72,7 @@ from guaraci.services.normalizers import (  # noqa: F401  (reexports)
     _normalize_sinan_params,
 )
 
+from guaraci.services.coverage import coverage_for
 from guaraci.services.publication_years import apply_latest_published_year
 from guaraci.services.presets import PRESETS, get_preset
 from guaraci.services.same_as import same_as_for
@@ -1079,12 +1080,14 @@ class DownloadService:
 
     def get_source_schema(self, source: str) -> Dict[str, object]:
         selected = self._get_registered_source(source)
+        specs = self._get_source_param_specs(selected)
         return {
             "source": selected.descriptor.source,
             "title": selected.descriptor.title,
             "mode": selected.descriptor.mode,
             "themes": list(themes_for(selected.descriptor.source)),
-            "params": [item.to_dict() for item in self._get_source_param_specs(selected)],
+            "coverage": coverage_for(selected.descriptor.source, specs),
+            "params": [item.to_dict() for item in specs],
         }
 
     def validate_source_params(

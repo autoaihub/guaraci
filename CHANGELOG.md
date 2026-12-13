@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added: dica de período disponível no formulário e par início/fim fixo
+Ao escolher uma fonte, o formulário passa a dizer em que anos existe dado, sob o par de campos de período. O schema (`GET /sources/{source}/schema`) ganha o campo opcional `coverage` (`kind`, `unit`, `start`, `end`, `basis`, `years`), calculado em `guaraci/services/coverage.py` a partir do schema já montado e de duas tabelas declaradas, sem consulta de rede ao abrir o formulário.
+- **Cobertura conhecida versus limite do formulário.** "Dados disponíveis de 2006 a 2015" só aparece quando o início ou o fim vêm de algo declarado: teto fixo do adapter (SISCAN), lista de anos do parâmetro `anos`, último ano publicado conferido ao vivo (`LATEST_PUBLISHED_YEAR`) ou início de série. Quando o máximo do schema é o ano corrente (ou o seguinte), ele é um teto móvel e não vira fim de cobertura: o texto diz "desde A, até o período mais recente publicado". Onde só há o marcador genérico de 1900, a dica diz que o formulário aceita o intervalo e que a cobertura real não foi medida.
+- **Resultado nas 382 fontes.** 166 com cobertura conhecida (43 com teto fixo, 9 com lista de anos, 7 com último ano conferido, 107 com início de série e fim aberto), 11 só com o limite do formulário e 205 sem dica, por não terem parâmetro de período.
+- **Formatos tratados.** `start_year`/`end_year`, `start_date`/`end_date` e a lista `anos` (inclusive com lacunas, como o IDEB e o INSE).
+- **Layout.** Início e fim do período ficam sempre lado a lado, numa linha só, em desktop e em celular, com a dica logo abaixo. O modo hospedado usa os mesmos estáticos.
+
 ### Added: tabelas de referência, SIAB e HIPERDIA, preços do IBGE, RAIS e CAGED históricos, educação, SEADE, SES-GO e inquéritos de saúde
 Entram 81 fontes novas, com coletor, testes e registro no catálogo do site. O catálogo passa a 382 entradas e 370 bases distintas, com dois temas novos (educação e tabelas de referência).
 - **Tabelas de referência (7).** Municípios e distritos pela API de localidades do IBGE, CNAE em subclasses e em classes (CONCLA/IBGE), equivalência entre o código de município do TSE e o do IBGE, CID-10 do DATASUS (edição de 2008, com a morfologia de neoplasias) e a Tabela Unificada de Procedimentos, Medicamentos e OPM do SUS (SIGTAP), uma competência por execução, a partir de 2012.
