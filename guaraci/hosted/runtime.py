@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
 from guaraci.hosted.availability import SourceAvailability
+from guaraci.hosted.bemtevi import BemTeViSite, is_bemtevi_path
 from guaraci.hosted.captcha import CaptchaError, CaptchaService
 from guaraci.hosted.estimates import EstimateRefresher, EstimateStore, parse_window
 from guaraci.hosted.origin_health import OriginHealth
@@ -152,6 +153,14 @@ class HostedRuntime:
         # Espelho local das bases de FTP de câncer (None sem GUARACI_MIRROR_ROOT).
         self.mirror: Optional[Mirror] = None
         self.mirror_route: Optional[MirrorRoute] = None
+        # Site do Bem-te-vi: só com a variável apontando para uma pasta que existe.
+        self.bemtevi: Optional[BemTeViSite] = None
+        if settings.bemtevi_dir is not None:
+            if settings.bemtevi_dir.is_dir():
+                self.bemtevi = BemTeViSite(settings.bemtevi_dir, _CSP)
+                logger.info(f"Bem-te-vi em /bem-te-vi a partir de {settings.bemtevi_dir}.")
+            else:
+                logger.warning(f"GUARACI_BEMTEVI_DIR não é uma pasta: {settings.bemtevi_dir}.")
         self.estimates = EstimateStore(settings.db_path.parent / "source_estimates.json")
         self.estimate_refresher: Optional[EstimateRefresher] = None
         self._health_thread: Optional[threading.Thread] = None
@@ -417,7 +426,16 @@ class HostedRuntime:
                     JSONResponse({"detail": "Requisição grande demais."}, status_code=413)
                 )
 
-        wait = self.limiter.hit("ip", ip, capacity=settings.rate_ip_per_minute, period=60)
+        if (
+            self.bemtevi is not None
+            and request.method in {"GET", "HEAD"}
+            and is_bemtevi_path(path)
+        ):
+            wait = self.limiter.hit(
+                "bemtevi", ip, capacity=settings.rate_bemtevi_per_minute, period=60
+            )
+        else:
+            wait = self.limiter.hit("ip", ip, capacity=settings.rate_ip_per_minute, period=60)
         if not wait and path in _LOGIN_PATHS and request.method == "POST":
             wait = self.limiter.hit("auth", ip, capacity=settings.rate_auth_per_minute, period=60)
             if not wait and path == "/auth/signup":
@@ -431,6 +449,8 @@ class HostedRuntime:
         request.state.session = session
 
         public = path in _PUBLIC_EXACT or path.startswith(_PUBLIC_PREFIXES)
+        if self.bemtevi is not None and settings.bemtevi_public and is_bemtevi_path(path):
+            public = True
         if not public and session is None:
             return self._headers(
                 JSONResponse({"detail": "Faça login para continuar."}, status_code=401)
@@ -481,6 +501,14 @@ class HostedRuntime:
         if request.method == "GET" and path in {"/", "/ui"} and response.status_code == 200:
             # Visita à página, com ou sem login: conta também quem só olhou.
             self.track(request, "visit")
+        if (
+            self.bemtevi is not None
+            and request.method == "GET"
+            and response.status_code == 200
+            and path in {"/bem-te-vi/", "/bem-te-vi/index.html"}
+        ):
+            # Visita ao painel do Bem-te-vi, contada à parte das visitas à página do Guaraci.
+            self.track(request, "bemtevi_visit")
         return self._headers(response)
 
     def _too_many(self, wait: float) -> Response:
@@ -521,6 +549,17 @@ class HostedRuntime:
                     return rt._too_many(wait)
                 body = rt.captcha.issue()
             return rt._headers(JSONResponse(body, headers={"Cache-Control": "no-store"}))
+
+        if rt.bemtevi is not None:
+            site = rt.bemtevi
+
+            @router.api_route("/bem-te-vi", methods=["GET", "HEAD"], include_in_schema=False)
+            def bemtevi_redirect(request: Request) -> Response:
+                return site.redirect(request)
+
+            @router.api_route("/bem-te-vi/{rel:path}", methods=["GET", "HEAD"], include_in_schema=False)
+            def bemtevi_file(rel: str, request: Request) -> Response:
+                return site.respond(request, rel)
 
         @router.post("/auth/signup", status_code=202)
         def signup(payload: SignupRequest, request: Request) -> Dict[str, str]:

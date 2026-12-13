@@ -43,6 +43,7 @@ Object.assign(I18N.pt, {
   entrada_failed: "Não foi possível entrar com o Google. Tente de novo em instantes.",
   adm_k_visits: "Visitas à página",
   adm_k_visitors: "Visitantes (IPs)",
+  adm_k_bemtevi_visits: "Visitas ao Bem-te-vi",
   adm_th_visits: "Visitas",
   adm_th_logins: "Logins",
   f_email: "E-mail",
@@ -173,6 +174,7 @@ Object.assign(I18N.pt, {
   adm_user_n: "usuário {n}",
   ev_all: "Todos",
   ev_page_view: "Tela visitada",
+  ev_bemtevi_visit: "Visita ao Bem-te-vi",
   ev_signup: "Pedido de acesso",
   ev_login_ok: "Login",
   ev_login_fail: "Login recusado",
@@ -223,6 +225,7 @@ Object.assign(I18N.en, {
   entrada_failed: "Could not sign in with Google. Try again in a moment.",
   adm_k_visits: "Page visits",
   adm_k_visitors: "Visitors (IPs)",
+  adm_k_bemtevi_visits: "Bem-te-vi visits",
   adm_th_visits: "Visits",
   adm_th_logins: "Logins",
   f_email: "E-mail",
@@ -353,6 +356,7 @@ Object.assign(I18N.en, {
   adm_user_n: "user {n}",
   ev_all: "All",
   ev_page_view: "Screen viewed",
+  ev_bemtevi_visit: "Bem-te-vi visit",
   ev_signup: "Access request",
   ev_login_ok: "Login",
   ev_login_fail: "Login rejected",
@@ -372,7 +376,7 @@ let me = null;
 const adminState = { tab: "overview", days: 30, userStatus: "pending", userId: null, eventKind: "", errorCategory: "", errorId: null, seq: 0 };
 const ERROR_CATEGORIES = ["unreachable", "upstream", "not_found", "invalid", "limit", "no_files", "internal"];
 const EVENT_KINDS = [
-  "page_view", "signup", "signup_blocked", "login_ok", "login_fail", "lockout", "logout",
+  "page_view", "bemtevi_visit", "signup", "signup_blocked", "login_ok", "login_fail", "lockout", "logout",
   "job_create", "job_rejected", "job_cancel", "job_retry", "download", "admin_action"
 ];
 
@@ -1003,6 +1007,7 @@ async function adminOverview(seq) {
     tile(t("adm_k_users_approved"), stats.users_approved),
     tile(t("adm_k_visits"), stats.visits),
     tile(t("adm_k_visitors"), stats.visitors),
+    tile(t("adm_k_bemtevi_visits"), stats.bemtevi_visits),
     tile(t("adm_k_active_users"), stats.active_users),
     tile(t("adm_k_distinct_ips"), stats.distinct_ips),
     tile(t("adm_k_logins"), stats.logins),

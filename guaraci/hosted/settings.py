@@ -71,6 +71,9 @@ class HostedSettings:
     contact: Optional[str] = None
     # Rate limit (requisições por minuto, por IP) e por hora em rotas caras
     rate_ip_per_minute: int = 120
+    # Leitura do site estático do Bem-te-vi (GET em /bem-te-vi): balde próprio, porque uma carga
+    # do painel pede dezenas de arquivos e um laboratório inteiro sai pelo mesmo IP.
+    rate_bemtevi_per_minute: int = 600
     rate_auth_per_minute: int = 10
     rate_signup_per_hour: int = 5
     rate_discovery_per_hour: int = 30
@@ -108,6 +111,11 @@ class HostedSettings:
     # pasta, o espelho não existe. Ver docs/hospedado-espelho.md.
     mirror_root: Optional[Path] = None
     extra_public_paths: Tuple[str, ...] = field(default_factory=tuple)
+    # Site estático do Bem-te-vi servido em /bem-te-vi; só existe quando a pasta existe.
+    # O dado é agregado e sem identificação de pessoa, por isso o caminho é público;
+    # GUARACI_BEMTEVI_PUBLIC=false exige login.
+    bemtevi_dir: Optional[Path] = None
+    bemtevi_public: bool = True
 
     @property
     def hosted(self) -> bool:
@@ -149,6 +157,7 @@ class HostedSettings:
             public_origin=_env("GUARACI_PUBLIC_ORIGIN"),
             contact=_env("GUARACI_CONTACT"),
             rate_ip_per_minute=_env_int("GUARACI_RATE_IP_PER_MINUTE", 120),
+            rate_bemtevi_per_minute=_env_int("GUARACI_RATE_BEMTEVI_PER_MINUTE", 600),
             rate_auth_per_minute=_env_int("GUARACI_RATE_AUTH_PER_MINUTE", 10),
             rate_signup_per_hour=_env_int("GUARACI_RATE_SIGNUP_PER_HOUR", 5),
             rate_discovery_per_hour=_env_int("GUARACI_RATE_DISCOVERY_PER_HOUR", 30),
@@ -165,6 +174,8 @@ class HostedSettings:
             open_signup=_env_bool("GUARACI_OPEN_SIGNUP", False),
             captcha=_env_bool("GUARACI_CAPTCHA", True),
             captcha_max_number=_env_int("GUARACI_CAPTCHA_MAX_NUMBER", 20_000),
+            bemtevi_dir=Path(_env("GUARACI_BEMTEVI_DIR") or "").expanduser() if _env("GUARACI_BEMTEVI_DIR") else None,
+            bemtevi_public=_env_bool("GUARACI_BEMTEVI_PUBLIC", True),
             mirror_root=Path(_env("GUARACI_MIRROR_ROOT") or "").expanduser() if _env("GUARACI_MIRROR_ROOT") else None,
             preapproved_emails=tuple(
                 sorted(

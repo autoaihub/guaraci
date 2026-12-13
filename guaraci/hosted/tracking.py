@@ -18,6 +18,7 @@ from guaraci.hosted.db import Database
 
 KINDS = {
     "visit",
+    "bemtevi_visit",
     "signup",
     "signup_blocked",
     "login_ok",
@@ -151,6 +152,9 @@ class Tracker:
             ),
             "visits": scalar(
                 "SELECT COUNT(*) FROM events WHERE kind = 'visit' AND at >= ?", (since,)
+            ),
+            "bemtevi_visits": scalar(
+                "SELECT COUNT(*) FROM events WHERE kind = 'bemtevi_visit' AND at >= ?", (since,)
             ),
             "visitors": scalar(
                 "SELECT COUNT(DISTINCT ip) FROM events WHERE kind = 'visit' AND at >= ? AND ip IS NOT NULL",
