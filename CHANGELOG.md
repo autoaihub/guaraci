@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added: navegação do Guaraci hospedado para o Bem-te-vi
+Com o Bem-te-vi montado, `/auth/me` passa a trazer `bemtevi_url` (`"/bem-te-vi/"`, ou `null` sem a pasta e no modo local). A interface usa o campo para mostrar o link "Bem-te-vi" no cabeçalho e, nas fontes `inca_rhc`, `painel_oncologia`, `sim` e `siscan_csv`, o link "Explorar no Bem-te-vi" no cartão e no formulário, que abre `/bem-te-vi/?a=cancer&b=<rhc|painel|sim|siscan>`. O deep-link `#new=<fonte>` já sobrevivia ao login por e-mail; agora também sobrevive à ida e volta pelo Google.
+
 ### Added: Bem-te-vi servido pelo Guaraci hospedado, em `/bem-te-vi/`
 Com `GUARACI_BEMTEVI_DIR` apontando para uma pasta que existe (na prática `~/bem-te-vi/atual`, o link que o `publicar.sh` do Bem-te-vi atualiza), o modo hospedado entrega o site estático em `https://guaraci.sabiadatalake.com.br/bem-te-vi/`, endereço provisório até haver um subdomínio próprio. Sem a variável, nada muda, e o modo local continua sem login.
 - **Acesso.** O caminho é público, sem login, porque o dado é agregado e sem identificação de pessoa; `GUARACI_BEMTEVI_PUBLIC=false` passa a exigir login. `/bem-te-vi` sem a barra redireciona para `/bem-te-vi/`, caminho sem arquivo e sem extensão cai no `index.html`, e `..` ou link simbólico que saia da pasta recebem 404.

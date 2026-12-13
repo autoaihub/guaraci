@@ -25,6 +25,33 @@ let refreshInFlight = false;
 let hostedMode = false;
 let csrfToken = null;
 let appStarted = false;
+/* Rota do Bem-te-vi quando o servidor o monta (campo bemtevi_url de /auth/me);
+   null no modo local e no hospedado sem o painel. */
+let bemteviUrl = null;
+/* Fontes com painel de câncer no Bem-te-vi e a base que cada uma abre. */
+const BEMTEVI_BASE = {
+  inca_rhc: "rhc",
+  painel_oncologia: "painel",
+  sim: "sim",
+  siscan_csv: "siscan",
+};
+
+function bemteviPanelHref(source) {
+  const base = Object.prototype.hasOwnProperty.call(BEMTEVI_BASE, source) ? BEMTEVI_BASE[source] : null;
+  if (!bemteviUrl || !base) return null;
+  return bemteviUrl + "?a=cancer&b=" + encodeURIComponent(base);
+}
+
+function bemteviPanelLink(source, className) {
+  const href = bemteviPanelHref(source);
+  if (!href) return null;
+  const link = document.createElement("a");
+  link.className = className;
+  link.href = href;
+  link.textContent = t("bemtevi_explore");
+  link.dataset.i18n = "bemtevi_explore";
+  return link;
+}
 let pollStarted = false;
 
 /* ═══ i18n pt/en ═══ */
@@ -34,6 +61,9 @@ const I18N = {
     nav_operation: "Operação",
     nav_jobs: "Coletas",
     nav_new: "Nova coleta",
+    bemtevi_nav: "Bem-te-vi",
+    bemtevi_nav_title: "Abrir o Bem-te-vi, painéis sobre os dados coletados",
+    bemtevi_explore: "Explorar no Bem-te-vi",
     nav_sources: "Fontes",
     nav_help: "Ajuda",
     nav_docs: "Documentação",
@@ -187,6 +217,9 @@ const I18N = {
     nav_operation: "Operation",
     nav_jobs: "Downloads",
     nav_new: "New download",
+    bemtevi_nav: "Bem-te-vi",
+    bemtevi_nav_title: "Open Bem-te-vi, dashboards on the collected data",
+    bemtevi_explore: "Explore in Bem-te-vi",
     nav_sources: "Sources",
     nav_help: "Help",
     nav_docs: "Documentation",
@@ -364,6 +397,9 @@ function applyI18n() {
   document.documentElement.lang = currentLang === "en" ? "en" : "pt-BR";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
@@ -768,7 +804,15 @@ function renderCatalogInto(el, query, clickable) {
         estimateCardNote(item) +
         (themeChips ? "<span class='theme-chips'>" + themeChips + "</span>" : "");
       card.addEventListener("click", () => selectSource(item.source));
-      grid.appendChild(card);
+      const panelLink = bemteviPanelLink(item.source, "src-bemtevi");
+      if (panelLink) {
+        const cell = document.createElement("div");
+        cell.className = "src-cell";
+        cell.append(card, panelLink);
+        grid.appendChild(cell);
+      } else {
+        grid.appendChild(card);
+      }
     });
     group.appendChild(grid);
     el.appendChild(group);
@@ -875,6 +919,10 @@ async function selectSource(source) {
   const info = sourcesBySource[source] || { title: source, mode: "--" };
   document.getElementById("form-title").textContent = info.title;
   document.getElementById("form-sub").textContent = source + " · " + info.mode;
+  const formLink = document.getElementById("form-bemtevi");
+  const formHref = bemteviPanelHref(source);
+  formLink.hidden = !formHref;
+  if (formHref) formLink.href = formHref;
   renderDynamicFields(schema);
   renderSummary();
   document.getElementById("estimate-box").hidden = true;
@@ -1912,6 +1960,17 @@ async function bootstrap() {
   await enterApp();
 }
 
+/* Hash guardado antes de sair para o login do Google (a volta perde o #). */
+function takeStashedHash() {
+  try {
+    const saved = sessionStorage.getItem("guaraci_hash") || "";
+    sessionStorage.removeItem("guaraci_hash");
+    return saved.replace("#", "");
+  } catch (error) {
+    return "";
+  }
+}
+
 /* Carrega o catálogo e as coletas e abre a tela pedida no hash. No modo
    hospedado roda depois do login; no local, direto ao abrir a página. */
 async function enterApp() {
@@ -1929,7 +1988,7 @@ async function enterApp() {
   if (!appStarted) {
     appStarted = true;
     /* deep-links: #new, #sources, #new=<fonte>, #job=<id>, #admin */
-    const hash = location.hash.replace("#", "");
+    const hash = (location.hash || "").replace("#", "") || takeStashedHash();
     if (hash === "new" || hash === "sources") {
       go(hash);
     } else if (hash === "admin" && hostedMode && isAdmin()) {

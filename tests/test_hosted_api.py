@@ -130,6 +130,7 @@ def test_public_and_private_paths(hosted) -> None:
         "privacy_version": "2026-11",
         "auth": {"google": False, "open": False},
         "contact": None,
+        "bemtevi_url": None,
     }
 
 

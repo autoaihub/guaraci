@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 from guaraci.hosted.accounts import AccountError, Accounts, Session
 from guaraci.hosted.artifacts import LinkSigner, list_files, resolve_file, stream_zip
 from guaraci.hosted.availability import SourceAvailability
-from guaraci.hosted.bemtevi import BemTeViSite, is_bemtevi_path
+from guaraci.hosted.bemtevi import PREFIX as _BEMTEVI_PREFIX, BemTeViSite, is_bemtevi_path
 from guaraci.hosted.captcha import CaptchaError, CaptchaService
 from guaraci.hosted.estimates import EstimateRefresher, EstimateStore, parse_window
 from guaraci.hosted.origin_health import OriginHealth
@@ -65,6 +65,7 @@ _PUBLIC_EXACT = {
     "/auth/google/callback",
 }
 # Rotas sem sessão que abrem uma: conferem Origin em vez do token CSRF.
+BEMTEVI_URL = _BEMTEVI_PREFIX + "/"
 _LOGIN_PATHS = {"/auth/login", "/auth/signup", "/auth/google/start"}
 # Motivos que o callback do Google devolve à tela de entrada (?entrada=...).
 _GOOGLE_OUTCOMES = {"pending", "denied", "mismatch", "unverified", "expired", "cancelled", "failed"}
@@ -724,6 +725,7 @@ class HostedRuntime:
                     "privacy_version": rt.settings.privacy_version,
                     "auth": rt.auth_payload(),
                     "contact": rt.settings.contact,
+                    "bemtevi_url": rt.bemtevi_url(),
                 }
             return rt.me_payload(session)
 
@@ -952,8 +954,13 @@ class HostedRuntime:
             "privacy_version": self.settings.privacy_version,
             "auth": self.auth_payload(),
             "contact": self.settings.contact,
+            "bemtevi_url": self.bemtevi_url(),
             **self.limits_payload(session),
         }
+
+    def bemtevi_url(self) -> Optional[str]:
+        """Rota do Bem-te-vi para o link do cabeçalho, ou ``None`` se não está montado."""
+        return BEMTEVI_URL if self.bemtevi is not None else None
 
     # -- espelho ------------------------------------------------------------
     def blocked_info(self, source: str) -> Optional[Dict[str, Any]]:

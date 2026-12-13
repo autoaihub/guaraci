@@ -75,6 +75,7 @@ Com `GUARACI_BEMTEVI_DIR` apontando para uma pasta que existe (`/home/sabia/bem-
 - JSON, JS, CSS, SVG e HTML saem em gzip, comprimidos uma vez por arquivo e guardados em memória (até 48 MB). O gzip vale só para esse caminho, porque nos downloads das coletas comprimiria arquivos grandes sem ganho.
 - `index.html` e `data/` revalidam por ETag; `assets/` com hash no nome são `immutable` por um ano.
 - Na CSP, só nesse caminho, `img-src` aceita `blob:` (exportar o gráfico em PNG) e cada HTML autoriza pelo hash o próprio script embutido de pré-pintura do tema.
+- O Guaraci aponta para o painel: `/auth/me` devolve `bemtevi_url` (`"/bem-te-vi/"` ou `null`), e a interface mostra o link no cabeçalho e, nas fontes `inca_rhc`, `painel_oncologia`, `sim` e `siscan_csv`, o atalho `/bem-te-vi/?a=cancer&b=<rhc|painel|sim|siscan>`.
 - A visita à página entra no rastreamento como `bemtevi_visit` e aparece no painel de administração. As leituras do site (GET em `/bem-te-vi`) têm balde próprio no limite por IP, `GUARACI_RATE_BEMTEVI_PER_MINUTE` (600 por padrão), separado do `GUARACI_RATE_IP_PER_MINUTE` do Guaraci: cada carga do painel pede algumas dezenas de arquivos, e um laboratório inteiro costuma sair pelo mesmo IP.
 
 ### Saúde das origens HTTP

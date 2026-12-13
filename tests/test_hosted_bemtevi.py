@@ -94,6 +94,26 @@ def test_not_mounted_without_variable_or_with_missing_folder(make, tmp_path: Pat
     assert missing.client.get("/bem-te-vi/").status_code == 401
 
 
+def test_auth_me_exposes_bemtevi_url_only_when_mounted(make, tmp_path: Path) -> None:
+    assert make().client.get("/auth/me").json()["bemtevi_url"] is None
+    app = make(GUARACI_BEMTEVI_DIR=str(_site(tmp_path)))
+    assert app.client.get("/auth/me").json()["bemtevi_url"] == "/bem-te-vi/"
+
+
+def test_front_has_header_link_and_context_links() -> None:
+    static = Path(api_main.__file__).parent / "static"
+    index = (static / "index.html").read_text(encoding="utf-8")
+    app_js = (static / "app.js").read_text(encoding="utf-8")
+    hosted_js = (static / "hosted.js").read_text(encoding="utf-8")
+    assert 'id="topbar-bemtevi"' in index and 'href="/bem-te-vi/"' in index
+    assert 'id="form-bemtevi"' in index
+    for source, base in (("inca_rhc", "rhc"), ("painel_oncologia", "painel"), ("sim", "sim"), ("siscan_csv", "siscan")):
+        assert f'{source}: "{base}"' in app_js
+    assert "?a=cancer&b=" in app_js
+    assert app_js.count("bemtevi_explore:") == 2  # pt e en
+    assert "bemtevi_url" in hosted_js
+
+
 def test_public_by_default_and_with_login_when_asked(make, tmp_path: Path) -> None:
     root = _site(tmp_path)
     app = make(GUARACI_BEMTEVI_DIR=str(root))

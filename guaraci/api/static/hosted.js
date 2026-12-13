@@ -454,6 +454,18 @@ function applyContact(value) {
   });
 }
 
+/* Só aceita caminho do próprio domínio: o link nunca sai para outro site. */
+function applyBemtevi(value) {
+  const ok = typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
+  bemteviUrl = ok ? value : null;
+  const link = byId("topbar-bemtevi");
+  if (link) {
+    link.hidden = !bemteviUrl;
+    if (bemteviUrl) link.setAttribute("href", bemteviUrl);
+  }
+  if (typeof renderCatalogs === "function" && typeof sourcesList !== "undefined" && sourcesList.length) renderCatalogs();
+}
+
 function setI18n(id, key) {
   const el = byId(id);
   if (!el) return;
@@ -470,6 +482,7 @@ function applyMe(data) {
     setI18n("signup-submit", openSignup ? "auth_signup_btn_open" : "auth_signup_btn");
   }
   if (data && "contact" in data) applyContact(data.contact);
+  applyBemtevi(data && data.bemtevi_url);
   if (data && data.authenticated) {
     me = data;
     csrfToken = data.csrf || null;
@@ -698,6 +711,9 @@ async function startGoogle() {
       btn.disabled = false;
       return;
     }
+    try {
+      if (window.location.hash) sessionStorage.setItem("guaraci_hash", window.location.hash);
+    } catch (error) { /* sem sessionStorage: o hash se perde na volta */ }
     window.location.assign(url);
   } catch (error) {
     showAuthMsg("google-msg", t("auth_network"));
