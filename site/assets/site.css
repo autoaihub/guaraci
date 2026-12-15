@@ -604,3 +604,16 @@ kbd { font-family: var(--font-mono); font-size: .8em; background: rgba(255,255,2
 .funder-chip-duo img { max-width: 68px; }
 .partner .logo-box-duo { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .partner .logo-box-duo img { max-height: 52px; max-width: 44%; }
+
+/* Bloco "usar online" na seção Como usar */
+.online-box { display: flex; align-items: center; gap: 22px; max-width: 880px; margin: 0 auto 44px; padding: 22px 26px; border-radius: 18px; background: rgba(247, 164, 29, .07); border: 1px solid rgba(247, 164, 29, .35); }
+.online-ico { font-size: 1.8rem; color: var(--sun); flex: none; }
+.online-txt { flex: 1; min-width: 0; }
+.online-txt h3 { font-size: 1.15rem; margin-bottom: 6px; }
+.online-txt p { color: var(--txt-2); font-size: .93rem; margin: 0; }
+.online-txt .online-alt { margin-top: 8px; font-size: .86rem; }
+.online-box .btn { flex: none; }
+@media (max-width: 760px) {
+  .online-box { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
+  .online-box .btn { align-self: stretch; justify-content: center; }
+}
