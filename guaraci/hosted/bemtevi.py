@@ -139,7 +139,13 @@ class BemTeViSite:
             and stat.st_size >= MIN_GZIP_BYTES
             and "gzip" in request.headers.get("accept-encoding", "").lower()
         )
-        etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}{"-gz" if compress else ""}"'
+        is_html = suffix in {".html", ".htm"}
+        html = target.read_bytes() if is_html else None
+        csp = csp_for(self.base_csp, html)
+        # A política entra no ETag: sem isso, o 304 de um arquivo que não mudou deixaria o
+        # navegador com a CSP velha guardada do 200 antigo (RFC 9111, atualização do cache).
+        policy = hashlib.sha256(csp.encode("utf-8")).hexdigest()[:8]
+        etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}{"-gz" if compress else ""}-{policy}"'
         url = request.url.path
         headers = {
             "ETag": etag,
@@ -147,16 +153,14 @@ class BemTeViSite:
                 "public, max-age=31536000, immutable" if _IMMUTABLE.search(url) else "no-cache"
             ),
             "Vary": "Accept-Encoding",
+            "Content-Security-Policy": csp,
         }
         sent = request.headers.get("if-none-match", "")
         if any(tag.strip().removeprefix("W/") == etag for tag in sent.split(",")):
             return Response(status_code=304, headers=headers)
-        is_html = suffix in {".html", ".htm"}
         media = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
         if media.startswith("text/") or "json" in media or media.endswith("javascript"):
             media += "; charset=utf-8"
-        html = target.read_bytes() if is_html else None
-        headers["Content-Security-Policy"] = csp_for(self.base_csp, html)
         if compress:
             headers["Content-Encoding"] = "gzip"
             return Response(

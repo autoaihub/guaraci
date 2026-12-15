@@ -172,7 +172,7 @@ def test_etag_and_304(make, tmp_path: Path) -> None:
     gz = {"Accept-Encoding": "gzip"}
     first = app.client.get("/bem-te-vi/data/cubo.json", headers=gz)
     etag = first.headers["etag"]
-    assert first.headers["cache-control"] == "no-cache" and etag.endswith('-gz"')
+    assert first.headers["cache-control"] == "no-cache" and "-gz-" in etag
     again = app.client.get("/bem-te-vi/data/cubo.json", headers={**gz, "If-None-Match": etag})
     assert again.status_code == 304 and not again.content
     weak = app.client.get("/bem-te-vi/data/cubo.json", headers={**gz, "If-None-Match": "W/" + etag})
@@ -183,6 +183,30 @@ def test_etag_and_304(make, tmp_path: Path) -> None:
     index = app.client.get("/bem-te-vi/")
     assert index.headers["cache-control"] == "no-cache"
     assert app.client.get("/bem-te-vi/", headers={"If-None-Match": index.headers["etag"]}).status_code == 304
+
+
+def test_etag_follows_the_csp_and_304_carries_it(make, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    app = make(GUARACI_BEMTEVI_DIR=str(_site(tmp_path)))
+    first = app.client.get("/bem-te-vi/")
+    etag = first.headers["etag"]
+    csp = first.headers["content-security-policy"]
+    # O 304 também leva a política, junto com ETag, Cache-Control e Vary.
+    cached = app.client.get("/bem-te-vi/", headers={"If-None-Match": etag})
+    assert cached.status_code == 304
+    assert cached.headers["content-security-policy"] == csp
+    assert cached.headers["etag"] == etag
+    assert cached.headers["cache-control"] == "no-cache" and cached.headers["vary"] == "Accept-Encoding"
+    # ETag antigo (só mtime e tamanho, sem o sufixo da política) recebe 200 com a CSP atual.
+    legacy = etag.rsplit("-", 1)[0] + '"'
+    renewed = app.client.get("/bem-te-vi/", headers={"If-None-Match": legacy})
+    assert renewed.status_code == 200 and renewed.headers["content-security-policy"] == csp
+    # Mudou a política, com o mesmo arquivo: o ETag muda e o ETag velho recebe 200 com a CSP nova.
+    real = bt.csp_for
+    monkeypatch.setattr(bt, "csp_for", lambda base, html=None: real(base, html) + "; object-src 'none'")
+    changed = app.client.get("/bem-te-vi/", headers={"If-None-Match": etag})
+    assert changed.status_code == 200
+    assert changed.headers["etag"] != etag
+    assert changed.headers["content-security-policy"].endswith("; object-src 'none'")
 
 
 def test_assets_with_hash_are_immutable(make, tmp_path: Path) -> None:
