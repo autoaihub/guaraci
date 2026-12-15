@@ -617,3 +617,8 @@ kbd { font-family: var(--font-mono); font-size: .8em; background: rgba(255,255,2
   .online-box { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
   .online-box .btn { align-self: stretch; justify-content: center; }
 }
+
+/* Faixa de apoio do topo: largura inteira do hero, uma linha só; em tela estreita rola dentro dela */
+.hero-grid > .hero-funders { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 14px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.hero-funders > * { flex: none; scroll-snap-align: start; }
+.hero-funders .funders-lbl { white-space: nowrap; }
