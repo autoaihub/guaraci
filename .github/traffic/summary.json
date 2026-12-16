@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-16T01:24:31+00:00",
+  "updated_at": "2026-12-16T16:07:52+00:00",
   "repo_count": 67,
-  "total_clones": 4114,
-  "total_uniques": 1994,
+  "total_clones": 4237,
+  "total_uniques": 2076,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2601,
-      "total_uniques": 1213,
-      "uniques_14d": 239,
+      "total_clones": 2691,
+      "total_uniques": 1278,
+      "uniques_14d": 276,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1095,
-      "total_uniques": 384,
-      "uniques_14d": 43,
+      "total_clones": 1127,
+      "total_uniques": 396,
+      "uniques_14d": 35,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/IntraAct",
       "total_clones": 76,
-      "total_uniques": 46,
+      "total_uniques": 47,
       "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
@@ -41,9 +41,9 @@
     },
     {
       "repo": "LuisVogelDS/LuisVogelDS",
-      "total_clones": 35,
-      "total_uniques": 35,
-      "uniques_14d": 2,
+      "total_clones": 36,
+      "total_uniques": 36,
+      "uniques_14d": 3,
       "tracking_since": "2026-08-20"
     },
     {
@@ -77,7 +77,7 @@
     {
       "repo": "LuisVogelDS/HarpyNest",
       "total_clones": 11,
-      "total_uniques": 39,
+      "total_uniques": 40,
       "uniques_14d": 2,
       "tracking_since": "2026-09-19"
     },
@@ -161,7 +161,7 @@
     {
       "repo": "LuisVogelDS/LilianeVogelAtelier",
       "total_clones": 2,
-      "total_uniques": 4,
+      "total_uniques": 5,
       "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
@@ -315,7 +315,7 @@
     {
       "repo": "cajuice/prospero",
       "total_clones": 1,
-      "total_uniques": 7,
+      "total_uniques": 8,
       "uniques_14d": 1,
       "tracking_since": "2026-09-22"
     },
