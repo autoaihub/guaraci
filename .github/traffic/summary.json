@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-16T16:07:52+00:00",
-  "repo_count": 67,
-  "total_clones": 4237,
-  "total_uniques": 2076,
+  "updated_at": "2026-12-17T11:49:04+00:00",
+  "repo_count": 68,
+  "total_clones": 4302,
+  "total_uniques": 2123,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2691,
-      "total_uniques": 1278,
-      "uniques_14d": 276,
+      "total_clones": 2742,
+      "total_uniques": 1315,
+      "uniques_14d": 296,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1127,
-      "total_uniques": 396,
-      "uniques_14d": 35,
+      "total_clones": 1138,
+      "total_uniques": 403,
+      "uniques_14d": 32,
       "tracking_since": "2026-08-20"
     },
     {
@@ -34,16 +34,23 @@
     },
     {
       "repo": "LuisVogelDS/retail-pulse",
-      "total_clones": 39,
-      "total_uniques": 36,
-      "uniques_14d": 3,
+      "total_clones": 40,
+      "total_uniques": 37,
+      "uniques_14d": 4,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/LuisVogelDS",
-      "total_clones": 36,
-      "total_uniques": 36,
-      "uniques_14d": 3,
+      "total_clones": 37,
+      "total_uniques": 37,
+      "uniques_14d": 4,
+      "tracking_since": "2026-08-20"
+    },
+    {
+      "repo": "LuisVogelDS/churnlab",
+      "total_clones": 34,
+      "total_uniques": 34,
+      "uniques_14d": 5,
       "tracking_since": "2026-08-20"
     },
     {
@@ -51,13 +58,6 @@
       "total_clones": 34,
       "total_uniques": 34,
       "uniques_14d": 5,
-      "tracking_since": "2026-08-20"
-    },
-    {
-      "repo": "LuisVogelDS/churnlab",
-      "total_clones": 33,
-      "total_uniques": 33,
-      "uniques_14d": 4,
       "tracking_since": "2026-08-20"
     },
     {
@@ -260,7 +260,7 @@
       "repo": "LuisVogelDS/exposicao",
       "total_clones": 1,
       "total_uniques": 1,
-      "uniques_14d": 1,
+      "uniques_14d": 0,
       "tracking_since": "2026-10-22"
     },
     {
@@ -353,6 +353,13 @@
       "total_uniques": 0,
       "uniques_14d": 0,
       "tracking_since": "2026-09-17"
+    },
+    {
+      "repo": "LuisVogelDS/IntraAct-plataforma",
+      "total_clones": 0,
+      "total_uniques": 0,
+      "uniques_14d": 0,
+      "tracking_since": "2026-12-04"
     },
     {
       "repo": "LuisVogelDS/MemoriasPostumasDeBrazucas",
