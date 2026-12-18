@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-17T11:49:04+00:00",
+  "updated_at": "2026-12-18T11:29:59+00:00",
   "repo_count": 68,
-  "total_clones": 4302,
-  "total_uniques": 2123,
+  "total_clones": 4318,
+  "total_uniques": 2135,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2742,
-      "total_uniques": 1315,
-      "uniques_14d": 296,
+      "total_clones": 2756,
+      "total_uniques": 1325,
+      "uniques_14d": 287,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1138,
-      "total_uniques": 403,
-      "uniques_14d": 32,
+      "total_clones": 1139,
+      "total_uniques": 404,
+      "uniques_14d": 33,
       "tracking_since": "2026-08-20"
     },
     {
@@ -29,35 +29,35 @@
       "repo": "cajuice/shop-list",
       "total_clones": 63,
       "total_uniques": 10,
-      "uniques_14d": 1,
+      "uniques_14d": 0,
       "tracking_since": "2026-09-20"
     },
     {
       "repo": "LuisVogelDS/retail-pulse",
       "total_clones": 40,
       "total_uniques": 37,
-      "uniques_14d": 4,
+      "uniques_14d": 3,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/LuisVogelDS",
       "total_clones": 37,
       "total_uniques": 37,
-      "uniques_14d": 4,
+      "uniques_14d": 3,
+      "tracking_since": "2026-08-20"
+    },
+    {
+      "repo": "LuisVogelDS/loadbay",
+      "total_clones": 35,
+      "total_uniques": 35,
+      "uniques_14d": 5,
       "tracking_since": "2026-08-20"
     },
     {
       "repo": "LuisVogelDS/churnlab",
       "total_clones": 34,
       "total_uniques": 34,
-      "uniques_14d": 5,
-      "tracking_since": "2026-08-20"
-    },
-    {
-      "repo": "LuisVogelDS/loadbay",
-      "total_clones": 34,
-      "total_uniques": 34,
-      "uniques_14d": 5,
+      "uniques_14d": 4,
       "tracking_since": "2026-08-20"
     },
     {
@@ -92,7 +92,7 @@
       "repo": "LuisVogelDS/GolDePlaca",
       "total_clones": 6,
       "total_uniques": 16,
-      "uniques_14d": 2,
+      "uniques_14d": 1,
       "tracking_since": "2026-09-13"
     },
     {
