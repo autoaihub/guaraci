@@ -1,16 +1,16 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-21T13:14:15+00:00. 4410 clonagens (2199 únicas) em 68 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-22T12:51:27+00:00. 4442 clonagens (2225 únicas) em 68 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2834 | 1378 | 216 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1147 | 409 | 31 | 2026-08-20 |
-| LuisVogelDS/IntraAct | 76 | 47 | 1 | 2026-08-21 |
+| autoaihub/guaraci | 2859 | 1396 | 223 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1150 | 413 | 30 | 2026-08-20 |
+| LuisVogelDS/IntraAct | 77 | 48 | 2 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 0 | 2026-09-20 |
+| LuisVogelDS/LuisVogelDS | 40 | 40 | 5 | 2026-08-20 |
 | LuisVogelDS/retail-pulse | 40 | 37 | 2 | 2026-08-20 |
-| LuisVogelDS/LuisVogelDS | 39 | 39 | 4 | 2026-08-20 |
-| LuisVogelDS/loadbay | 37 | 37 | 6 | 2026-08-20 |
+| LuisVogelDS/loadbay | 38 | 38 | 6 | 2026-08-20 |
 | LuisVogelDS/churnlab | 36 | 36 | 5 | 2026-08-20 |
 | LuisVogelDS/vitrine | 26 | 27 | 1 | 2026-08-20 |
 | LuisVogelDS/MemoriaRam | 24 | 17 | 1 | 2026-08-21 |
@@ -37,6 +37,7 @@ Atualizado em 2026-12-21T13:14:15+00:00. 4410 clonagens (2199 únicas) em 68 rep
 | LuisVogelDS/Controle-de-Campo | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/DataSushi | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/EsquemaTatico | 1 | 1 | 1 | 2026-08-21 |
+| LuisVogelDS/IntraAct-plataforma | 1 | 1 | 1 | 2026-12-04 |
 | LuisVogelDS/Prospero | 1 | 1 | 0 | 2026-08-21 |
 | LuisVogelDS/ScoutCamisa10 | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/adormecer-abas | 1 | 1 | 0 | 2026-09-26 |
@@ -54,7 +55,6 @@ Atualizado em 2026-12-21T13:14:15+00:00. 4410 clonagens (2199 únicas) em 68 rep
 | LuisVogelDS/GobbleGoblinMobile | 0 | 0 | 0 | 2026-09-17 |
 | LuisVogelDS/GotaDeSolCatalogo | 0 | 0 | 0 | 2026-08-29 |
 | LuisVogelDS/Ilhota | 0 | 0 | 0 | 2026-09-17 |
-| LuisVogelDS/IntraAct-plataforma | 0 | 0 | 0 | 2026-12-04 |
 | LuisVogelDS/MemoriasPostumasDeBrazucas | 0 | 0 | 0 | 2026-08-21 |
 | LuisVogelDS/Tarja | 0 | 0 | 0 | 2026-11-03 |
 | LuisVogelDS/Tatuacu | 0 | 0 | 0 | 2026-08-21 |
