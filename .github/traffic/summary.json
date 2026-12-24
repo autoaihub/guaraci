@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23T12:31:12+00:00",
-  "repo_count": 68,
+  "updated_at": "2026-12-24T12:39:07+00:00",
+  "repo_count": 69,
   "total_clones": 4500,
   "total_uniques": 2259,
   "repos": [
@@ -381,6 +381,13 @@
       "total_uniques": 0,
       "uniques_14d": 0,
       "tracking_since": "2026-08-21"
+    },
+    {
+      "repo": "LuisVogelDS/TrocaDeLado",
+      "total_clones": 0,
+      "total_uniques": 0,
+      "uniques_14d": 0,
+      "tracking_since": "2026-12-11"
     },
     {
       "repo": "LuisVogelDS/baldor-scraper",
