@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-25T12:26:03+00:00",
+  "updated_at": "2026-12-26T11:49:43+00:00",
   "repo_count": 69,
-  "total_clones": 4570,
-  "total_uniques": 2301,
+  "total_clones": 4613,
+  "total_uniques": 2332,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2910,
-      "total_uniques": 1434,
-      "uniques_14d": 224,
+      "total_clones": 2935,
+      "total_uniques": 1455,
+      "uniques_14d": 233,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1222,
-      "total_uniques": 446,
-      "uniques_14d": 57,
+      "total_clones": 1240,
+      "total_uniques": 456,
+      "uniques_14d": 60,
       "tracking_since": "2026-08-20"
     },
     {
@@ -36,7 +36,7 @@
       "repo": "LuisVogelDS/retail-pulse",
       "total_clones": 43,
       "total_uniques": 40,
-      "uniques_14d": 5,
+      "uniques_14d": 4,
       "tracking_since": "2026-08-20"
     },
     {
@@ -50,7 +50,7 @@
       "repo": "LuisVogelDS/loadbay",
       "total_clones": 39,
       "total_uniques": 39,
-      "uniques_14d": 6,
+      "uniques_14d": 5,
       "tracking_since": "2026-08-20"
     },
     {
@@ -78,7 +78,7 @@
       "repo": "LuisVogelDS/HarpyNest",
       "total_clones": 11,
       "total_uniques": 40,
-      "uniques_14d": 2,
+      "uniques_14d": 1,
       "tracking_since": "2026-09-19"
     },
     {
