@@ -1,11 +1,11 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-27T11:56:42+00:00. 4707 clonagens (2360 únicas) em 69 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-28T14:34:43+00:00. 4784 clonagens (2396 únicas) em 70 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 2998 | 1471 | 224 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1271 | 468 | 69 | 2026-08-20 |
+| autoaihub/guaraci | 3013 | 1483 | 223 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1332 | 491 | 87 | 2026-08-20 |
 | LuisVogelDS/IntraAct | 77 | 48 | 2 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 0 | 2026-09-20 |
 | LuisVogelDS/retail-pulse | 43 | 40 | 4 | 2026-08-20 |
@@ -46,6 +46,7 @@ Atualizado em 2026-12-27T11:56:42+00:00. 4707 clonagens (2360 únicas) em 69 rep
 | LuisVogelDS/hub-pessoal | 1 | 1 | 0 | 2026-09-22 |
 | LuisVogelDS/planos-2ms | 1 | 1 | 1 | 2026-11-21 |
 | cajuice/FangYouVeryMuch | 1 | 1 | 0 | 2026-09-30 |
+| cajuice/IntraAct-plataforma | 1 | 1 | 1 | 2026-12-14 |
 | cajuice/acervo | 1 | 1 | 0 | 2026-09-30 |
 | cajuice/bus-tracker | 1 | 3 | 0 | 2026-09-27 |
 | cajuice/music-channels | 1 | 1 | 0 | 2026-09-26 |

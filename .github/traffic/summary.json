@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-27T11:56:42+00:00",
-  "repo_count": 69,
-  "total_clones": 4707,
-  "total_uniques": 2360,
+  "updated_at": "2026-12-28T14:34:43+00:00",
+  "repo_count": 70,
+  "total_clones": 4784,
+  "total_uniques": 2396,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 2998,
-      "total_uniques": 1471,
-      "uniques_14d": 224,
+      "total_clones": 3013,
+      "total_uniques": 1483,
+      "uniques_14d": 223,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1271,
-      "total_uniques": 468,
-      "uniques_14d": 69,
+      "total_clones": 1332,
+      "total_uniques": 491,
+      "uniques_14d": 87,
       "tracking_since": "2026-08-20"
     },
     {
@@ -297,6 +297,13 @@
       "total_uniques": 1,
       "uniques_14d": 0,
       "tracking_since": "2026-09-30"
+    },
+    {
+      "repo": "cajuice/IntraAct-plataforma",
+      "total_clones": 1,
+      "total_uniques": 1,
+      "uniques_14d": 1,
+      "tracking_since": "2026-12-14"
     },
     {
       "repo": "cajuice/acervo",
