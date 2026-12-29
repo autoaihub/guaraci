@@ -1,28 +1,35 @@
 {
-  "updated_at": "2026-12-28T14:34:43+00:00",
+  "updated_at": "2026-12-29T13:47:13+00:00",
   "repo_count": 70,
-  "total_clones": 4784,
-  "total_uniques": 2396,
+  "total_clones": 4986,
+  "total_uniques": 2432,
   "repos": [
     {
       "repo": "autoaihub/guaraci",
-      "total_clones": 3013,
-      "total_uniques": 1483,
-      "uniques_14d": 223,
+      "total_clones": 3041,
+      "total_uniques": 1506,
+      "uniques_14d": 204,
       "tracking_since": "2026-08-12"
     },
     {
       "repo": "LuisVogelDS/VogelStack",
-      "total_clones": 1332,
-      "total_uniques": 491,
-      "uniques_14d": 87,
+      "total_clones": 1348,
+      "total_uniques": 499,
+      "uniques_14d": 89,
       "tracking_since": "2026-08-20"
+    },
+    {
+      "repo": "LuisVogelDS/HarpyNest",
+      "total_clones": 161,
+      "total_uniques": 41,
+      "uniques_14d": 1,
+      "tracking_since": "2026-09-19"
     },
     {
       "repo": "LuisVogelDS/IntraAct",
       "total_clones": 77,
       "total_uniques": 48,
-      "uniques_14d": 2,
+      "uniques_14d": 1,
       "tracking_since": "2026-08-21"
     },
     {
@@ -75,13 +82,6 @@
       "tracking_since": "2026-08-21"
     },
     {
-      "repo": "LuisVogelDS/HarpyNest",
-      "total_clones": 11,
-      "total_uniques": 40,
-      "uniques_14d": 1,
-      "tracking_since": "2026-09-19"
-    },
-    {
       "repo": "LuisVogelDS/Alquimia",
       "total_clones": 8,
       "total_uniques": 2,
@@ -103,11 +103,25 @@
       "tracking_since": "2026-09-22"
     },
     {
+      "repo": "LuisVogelDS/IntraAct-plataforma",
+      "total_clones": 5,
+      "total_uniques": 3,
+      "uniques_14d": 3,
+      "tracking_since": "2026-12-04"
+    },
+    {
       "repo": "LuisVogelDS/presto",
       "total_clones": 5,
       "total_uniques": 4,
       "uniques_14d": 0,
       "tracking_since": "2026-10-18"
+    },
+    {
+      "repo": "cajuice/IntraAct-plataforma",
+      "total_clones": 5,
+      "total_uniques": 3,
+      "uniques_14d": 3,
+      "tracking_since": "2026-12-14"
     },
     {
       "repo": "LuisVogelDS/Volvo",
@@ -236,13 +250,6 @@
       "tracking_since": "2026-08-21"
     },
     {
-      "repo": "LuisVogelDS/IntraAct-plataforma",
-      "total_clones": 1,
-      "total_uniques": 1,
-      "uniques_14d": 1,
-      "tracking_since": "2026-12-04"
-    },
-    {
       "repo": "LuisVogelDS/Prospero",
       "total_clones": 1,
       "total_uniques": 1,
@@ -297,13 +304,6 @@
       "total_uniques": 1,
       "uniques_14d": 0,
       "tracking_since": "2026-09-30"
-    },
-    {
-      "repo": "cajuice/IntraAct-plataforma",
-      "total_clones": 1,
-      "total_uniques": 1,
-      "uniques_14d": 1,
-      "tracking_since": "2026-12-14"
     },
     {
       "repo": "cajuice/acervo",

@@ -1,12 +1,13 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-28T14:34:43+00:00. 4784 clonagens (2396 únicas) em 70 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-29T13:47:13+00:00. 4986 clonagens (2432 únicas) em 70 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 3013 | 1483 | 223 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1332 | 491 | 87 | 2026-08-20 |
-| LuisVogelDS/IntraAct | 77 | 48 | 2 | 2026-08-21 |
+| autoaihub/guaraci | 3041 | 1506 | 204 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1348 | 499 | 89 | 2026-08-20 |
+| LuisVogelDS/HarpyNest | 161 | 41 | 1 | 2026-09-19 |
+| LuisVogelDS/IntraAct | 77 | 48 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 0 | 2026-09-20 |
 | LuisVogelDS/retail-pulse | 43 | 40 | 4 | 2026-08-20 |
 | LuisVogelDS/LuisVogelDS | 40 | 40 | 5 | 2026-08-20 |
@@ -14,11 +15,12 @@ Atualizado em 2026-12-28T14:34:43+00:00. 4784 clonagens (2396 únicas) em 70 rep
 | LuisVogelDS/churnlab | 37 | 37 | 4 | 2026-08-20 |
 | LuisVogelDS/vitrine | 26 | 27 | 1 | 2026-08-20 |
 | LuisVogelDS/MemoriaRam | 24 | 17 | 1 | 2026-08-21 |
-| LuisVogelDS/HarpyNest | 11 | 40 | 1 | 2026-09-19 |
 | LuisVogelDS/Alquimia | 8 | 2 | 0 | 2026-08-21 |
 | LuisVogelDS/GolDePlaca | 6 | 16 | 1 | 2026-09-13 |
 | cajuice/cajuzinho | 6 | 5 | 0 | 2026-09-22 |
+| LuisVogelDS/IntraAct-plataforma | 5 | 3 | 3 | 2026-12-04 |
 | LuisVogelDS/presto | 5 | 4 | 0 | 2026-10-18 |
+| cajuice/IntraAct-plataforma | 5 | 3 | 3 | 2026-12-14 |
 | LuisVogelDS/Volvo | 4 | 4 | 0 | 2026-08-20 |
 | cajuice/clinica | 4 | 18 | 1 | 2026-09-23 |
 | cajuice/presto | 4 | 18 | 1 | 2026-09-29 |
@@ -37,7 +39,6 @@ Atualizado em 2026-12-28T14:34:43+00:00. 4784 clonagens (2396 únicas) em 70 rep
 | LuisVogelDS/Controle-de-Campo | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/DataSushi | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/EsquemaTatico | 1 | 1 | 1 | 2026-08-21 |
-| LuisVogelDS/IntraAct-plataforma | 1 | 1 | 1 | 2026-12-04 |
 | LuisVogelDS/Prospero | 1 | 1 | 0 | 2026-08-21 |
 | LuisVogelDS/ScoutCamisa10 | 1 | 1 | 1 | 2026-08-21 |
 | LuisVogelDS/adormecer-abas | 1 | 1 | 0 | 2026-09-26 |
@@ -46,7 +47,6 @@ Atualizado em 2026-12-28T14:34:43+00:00. 4784 clonagens (2396 únicas) em 70 rep
 | LuisVogelDS/hub-pessoal | 1 | 1 | 0 | 2026-09-22 |
 | LuisVogelDS/planos-2ms | 1 | 1 | 1 | 2026-11-21 |
 | cajuice/FangYouVeryMuch | 1 | 1 | 0 | 2026-09-30 |
-| cajuice/IntraAct-plataforma | 1 | 1 | 1 | 2026-12-14 |
 | cajuice/acervo | 1 | 1 | 0 | 2026-09-30 |
 | cajuice/bus-tracker | 1 | 3 | 0 | 2026-09-27 |
 | cajuice/music-channels | 1 | 1 | 0 | 2026-09-26 |
