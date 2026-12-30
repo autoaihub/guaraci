@@ -1,26 +1,26 @@
 # Clonagens acumuladas
 
-Atualizado em 2026-12-29T13:47:13+00:00. 4986 clonagens (2432 únicas) em 70 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
+Atualizado em 2026-12-30T13:00:20+00:00. 5067 clonagens (2454 únicas) em 70 repositórios. Únicas (14 dias) são as pessoas distintas da última quinzena, sem repetição entre dias.
 
 | Repositório | Clonagens | Únicas | Únicas (14 dias) | Desde |
 | --- | --: | --: | --: | --- |
-| autoaihub/guaraci | 3041 | 1506 | 204 | 2026-08-12 |
-| LuisVogelDS/VogelStack | 1348 | 499 | 89 | 2026-08-20 |
-| LuisVogelDS/HarpyNest | 161 | 41 | 1 | 2026-09-19 |
+| autoaihub/guaraci | 3061 | 1521 | 194 | 2026-08-12 |
+| LuisVogelDS/VogelStack | 1355 | 503 | 86 | 2026-08-20 |
+| LuisVogelDS/HarpyNest | 213 | 42 | 1 | 2026-09-19 |
 | LuisVogelDS/IntraAct | 77 | 48 | 1 | 2026-08-21 |
 | cajuice/shop-list | 63 | 10 | 0 | 2026-09-20 |
 | LuisVogelDS/retail-pulse | 43 | 40 | 4 | 2026-08-20 |
-| LuisVogelDS/LuisVogelDS | 40 | 40 | 5 | 2026-08-20 |
+| LuisVogelDS/LuisVogelDS | 40 | 40 | 4 | 2026-08-20 |
 | LuisVogelDS/loadbay | 39 | 39 | 5 | 2026-08-20 |
 | LuisVogelDS/churnlab | 37 | 37 | 4 | 2026-08-20 |
-| LuisVogelDS/vitrine | 26 | 27 | 1 | 2026-08-20 |
+| LuisVogelDS/vitrine | 26 | 27 | 0 | 2026-08-20 |
 | LuisVogelDS/MemoriaRam | 24 | 17 | 1 | 2026-08-21 |
 | LuisVogelDS/Alquimia | 8 | 2 | 0 | 2026-08-21 |
 | LuisVogelDS/GolDePlaca | 6 | 16 | 1 | 2026-09-13 |
+| LuisVogelDS/IntraAct-plataforma | 6 | 4 | 3 | 2026-12-04 |
+| cajuice/IntraAct-plataforma | 6 | 4 | 3 | 2026-12-14 |
 | cajuice/cajuzinho | 6 | 5 | 0 | 2026-09-22 |
-| LuisVogelDS/IntraAct-plataforma | 5 | 3 | 3 | 2026-12-04 |
 | LuisVogelDS/presto | 5 | 4 | 0 | 2026-10-18 |
-| cajuice/IntraAct-plataforma | 5 | 3 | 3 | 2026-12-14 |
 | LuisVogelDS/Volvo | 4 | 4 | 0 | 2026-08-20 |
 | cajuice/clinica | 4 | 18 | 1 | 2026-09-23 |
 | cajuice/presto | 4 | 18 | 1 | 2026-09-29 |
