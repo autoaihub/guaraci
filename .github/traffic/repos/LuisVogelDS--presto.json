@@ -365,6 +365,11 @@
       "count": 0,
       "uniques": 0,
       "ci": 0
+    },
+    "2026-12-31": {
+      "count": 0,
+      "uniques": 0,
+      "ci": 0
     }
   },
   "windows": {
@@ -652,11 +657,16 @@
       "from": "2026-12-17",
       "to": "2026-12-30",
       "uniques": 0
+    },
+    "2026-12-31": {
+      "from": "2026-12-18",
+      "to": "2026-12-31",
+      "uniques": 0
     }
   },
   "total_clones": 5,
   "total_uniques": 4,
   "uniques_14d": 0,
   "tracking_since": "2026-10-18",
-  "updated_at": "2026-12-30T12:59:32+00:00"
+  "updated_at": "2026-12-31T13:18:23+00:00"
 }
