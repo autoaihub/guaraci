@@ -474,6 +474,11 @@
       "count": 0,
       "uniques": 0,
       "ci": 0
+    },
+    "2027-01-01": {
+      "count": 0,
+      "uniques": 0,
+      "ci": 0
     }
   },
   "windows": {
@@ -891,11 +896,16 @@
       "from": "2026-12-18",
       "to": "2026-12-31",
       "uniques": 0
+    },
+    "2027-01-02": {
+      "from": "2026-12-19",
+      "to": "2027-01-01",
+      "uniques": 0
     }
   },
   "total_clones": 3,
   "total_uniques": 2,
   "uniques_14d": 0,
   "tracking_since": "2026-09-24",
-  "updated_at": "2027-01-01T13:49:53+00:00"
+  "updated_at": "2027-01-02T12:25:31+00:00"
 }
